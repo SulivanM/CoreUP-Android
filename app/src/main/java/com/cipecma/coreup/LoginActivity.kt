@@ -1,13 +1,11 @@
 package com.cipecma.coreup
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.widget.*
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.cipecma.coreup.auth.AuthManager
 import com.cipecma.coreup.network.RetrofitClient
@@ -84,17 +82,20 @@ class LoginActivity : AppCompatActivity() {
                             Toast.LENGTH_LONG
                         ).show()
                     }
-                } else ->
-                    Toast.makeText(
-                        this@LoginActivity,
-                        "Server Error: ${e.code()}",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    else -> {
+                        Toast.makeText(
+                            this@LoginActivity,
+                            "Server Error: ${e.code()}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
                 }
             }
         }
+    }
+
     private fun goToMainActivity() {
-        val intent = intent(this, MainActivity::class.java)
+        val intent = Intent(this, MainActivity::class.java)
         startActivity(intent)
         finish()
     }
