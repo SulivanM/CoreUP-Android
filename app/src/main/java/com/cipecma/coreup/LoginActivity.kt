@@ -16,6 +16,7 @@ class LoginActivity : AppCompatActivity() {
 
     private lateinit var emailInput: EditText
     private lateinit var passwordInput: EditText
+    private lateinit var rememberMeCheckBox: CheckBox
     private lateinit var loginButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,11 +24,11 @@ class LoginActivity : AppCompatActivity() {
 
         checkIfAlreadyLoggedIn()
 
-
         setContentView(R.layout.activity_login)
 
         emailInput = findViewById(R.id.emailInput)
         passwordInput = findViewById(R.id.passwordInput)
+        rememberMeCheckBox = findViewById(R.id.rememberMeCheckBox)
         loginButton = findViewById(R.id.loginButton)
 
         loginButton.setOnClickListener {
@@ -55,16 +56,16 @@ class LoginActivity : AppCompatActivity() {
         Log.i("LOGIN", "LANCEMENT DE LA FONCTION")
         lifecycleScope.launch {
             try {
-                // Call function API
                 val response = RetrofitClient.api.login(email, password)
 
-                // Storage jeton in memory
                 AuthManager.setToken(response.token)
 
-                getSharedPreferences("auth", MODE_PRIVATE)
-                    .edit {
-                        putString("token", response.token)
-                    }
+                if (rememberMeCheckBox.isChecked) {
+                    getSharedPreferences("auth", MODE_PRIVATE)
+                        .edit {
+                            putString("token", response.token)
+                        }
+                }
 
                 Toast.makeText(
                     this@LoginActivity,

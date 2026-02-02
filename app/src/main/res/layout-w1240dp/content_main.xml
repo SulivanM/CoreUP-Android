@@ -8,7 +8,7 @@
     tools:showIn="@layout/app_bar_main">
 
     <com.google.android.material.navigation.NavigationView
-        android:id="@+id/nav_view"
+        android:id="@+id/nav_view_side"
         android:layout_width="256dp"
         android:layout_height="match_parent"
         app:headerLayout="@layout/nav_header_main"
@@ -16,27 +16,39 @@
         app:layout_constraintTop_toTopOf="parent"
         app:menu="@menu/navigation_drawer" />
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/fab_margin"
-        android:layout_marginBottom="16dp"
-        android:contentDescription="@string/fab_content_description"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:srcCompat="@android:drawable/ic_dialog_email" />
-
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment_content_main"
         android:name="androidx.navigation.fragment.NavHostFragment"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_marginLeft="@dimen/fragment_horizontal_margin"
-        android:layout_marginRight="@dimen/fragment_horizontal_margin"
+        android:layout_height="0dp"
         app:defaultNavHost="true"
+        app:layout_constraintBottom_toTopOf="@id/bottom_nav_container"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/nav_view"
+        app:layout_constraintStart_toEndOf="@id/nav_view_side"
         app:layout_constraintTop_toTopOf="parent"
         app:navGraph="@navigation/mobile_navigation" />
+
+    <FrameLayout
+        android:id="@+id/bottom_nav_container"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/nav_view_side">
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottom_nav_view"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:background="@drawable/bottom_nav_bg"
+            app:itemIconTint="@color/spacex_white"
+            app:itemTextColor="@color/spacex_white"
+            app:itemRippleColor="@color/spacex_white"
+            app:labelVisibilityMode="unlabeled"
+            app:elevation="0dp"
+            app:menu="@menu/bottom_navigation" />
+
+    </FrameLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>
