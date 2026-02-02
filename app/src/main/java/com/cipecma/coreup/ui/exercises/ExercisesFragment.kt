@@ -16,6 +16,9 @@ import com.cipecma.coreup.R
 import com.cipecma.coreup.databinding.FragmentHomeBinding
 import com.cipecma.coreup.databinding.ItemHomeBinding
 
+import com.cipecma.coreup.network.Exercise
+import com.cipecma.coreup.databinding.ItemExerciseBinding
+
 class ExercisesFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
@@ -32,13 +35,22 @@ class ExercisesFragment : Fragment() {
         val root: View = binding.root
 
         binding.textHomeTitle.text = getString(R.string.menu_exercices)
+        val emptyTextView = binding.textNoPrograms
+        emptyTextView.text = "Aucun exercice disponible x)"
 
         val adapter = ExercisesAdapter()
         binding.recyclerviewHome.layoutManager = LinearLayoutManager(context)
         binding.recyclerviewHome.adapter = adapter
 
-        exercisesViewModel.exercises.observe(viewLifecycleOwner) {
-            adapter.submitList(it)
+        exercisesViewModel.exercises.observe(viewLifecycleOwner) { exercises ->
+            if (exercises.isNullOrEmpty()) {
+                binding.recyclerviewHome.visibility = View.GONE
+                emptyTextView.visibility = View.VISIBLE
+            } else {
+                binding.recyclerviewHome.visibility = View.VISIBLE
+                emptyTextView.visibility = View.GONE
+                adapter.submitList(exercises)
+            }
         }
         return root
     }
@@ -49,27 +61,32 @@ class ExercisesFragment : Fragment() {
     }
 
     class ExercisesAdapter :
-        ListAdapter<String, ExercisesViewHolder>(object : DiffUtil.ItemCallback<String>() {
-            override fun areItemsTheSame(oldItem: String, newItem: String): Boolean =
-                oldItem == newItem
+        ListAdapter<Exercise, ExercisesViewHolder>(object : DiffUtil.ItemCallback<Exercise>() {
+            override fun areItemsTheSame(oldItem: Exercise, newItem: Exercise): Boolean =
+                oldItem.id == newItem.id
 
-            override fun areContentsTheSame(oldItem: String, newItem: String): Boolean =
+            override fun areContentsTheSame(oldItem: Exercise, newItem: Exercise): Boolean =
                 oldItem == newItem
         }) {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ExercisesViewHolder {
-            val binding = ItemHomeBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            val binding = ItemExerciseBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             return ExercisesViewHolder(binding)
         }
 
         override fun onBindViewHolder(holder: ExercisesViewHolder, position: Int) {
-            holder.textView.text = getItem(position)
-            holder.imageView.setImageResource(R.drawable.ic_camera_black_24dp)
+            val exercise = getItem(position)
+            holder.nameView.text = exercise.name
+            holder.descriptionView.text = exercise.description ?: ""
+            holder.detailsView.text = "${exercise.nber_series} séries x ${exercise.reps} reps | Repos: ${exercise.rest_time}s"
+            holder.imageView.setImageResource(R.drawable.ic_fitness)
         }
     }
 
-    class ExercisesViewHolder(binding: ItemHomeBinding) : RecyclerView.ViewHolder(binding.root) {
-        val textView: TextView = binding.textViewItemHome
-        val imageView: ImageView = binding.imageViewItemHome
+    class ExercisesViewHolder(binding: ItemExerciseBinding) : RecyclerView.ViewHolder(binding.root) {
+        val nameView: TextView = binding.textViewExerciseName
+        val descriptionView: TextView = binding.textViewExerciseDescription
+        val detailsView: TextView = binding.textViewExerciseDetails
+        val imageView: ImageView = binding.imageViewItemExercise
     }
 }

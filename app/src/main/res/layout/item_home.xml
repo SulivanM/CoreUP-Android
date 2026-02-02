@@ -23,11 +23,24 @@
         android:layout_marginStart="24dp"
         android:textColor="@color/spacex_white"
         android:textSize="18sp"
+        android:textStyle="bold"
         android:letterSpacing="0.05"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/image_view_item_home"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="PROGRAM NAME" />
+
+    <TextView
+        android:id="@+id/text_view_item_home_category"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/spacex_white"
+        android:textSize="14sp"
+        android:alpha="0.7"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@id/text_view_item_home"
+        app:layout_constraintTop_toBottomOf="@id/text_view_item_home"
+        tools:text="Category Name" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

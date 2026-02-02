@@ -1,0 +1,58 @@
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="16dp"
+    android:background="@color/spacex_black"
+    android:layout_marginBottom="8dp">
+
+    <ImageView
+        android:id="@+id/image_view_item_exercise"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:tint="@color/spacex_white"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_fitness" />
+
+    <TextView
+        android:id="@+id/text_view_exercise_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:textColor="@color/spacex_white"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/image_view_item_exercise"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Pompes" />
+
+    <TextView
+        android:id="@+id/text_view_exercise_description"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/spacex_white"
+        android:textSize="14sp"
+        android:alpha="0.7"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@id/text_view_exercise_name"
+        app:layout_constraintTop_toBottomOf="@id/text_view_exercise_name"
+        tools:text="Exercice polyarticulaire pour les pectoraux" />
+
+    <TextView
+        android:id="@+id/text_view_exercise_details"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/spacex_white"
+        android:textSize="14sp"
+        android:textStyle="italic"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@id/text_view_exercise_name"
+        app:layout_constraintTop_toBottomOf="@id/text_view_exercise_description"
+        tools:text="4 séries x 10 reps | Repos: 120s" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -15,6 +15,8 @@ import com.cipecma.coreup.R
 import com.cipecma.coreup.databinding.FragmentHomeBinding
 import com.cipecma.coreup.databinding.ItemHomeBinding
 
+import com.cipecma.coreup.network.Program
+
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
@@ -30,10 +32,18 @@ class HomeFragment : Fragment() {
         val root: View = binding.root
 
         val recyclerView = binding.recyclerviewHome
+        val emptyTextView = binding.textNoPrograms
         val adapter = HomeAdapter()
         recyclerView.adapter = adapter
-        homeViewModel.programs.observe(viewLifecycleOwner) {
-            adapter.submitList(it)
+        homeViewModel.programs.observe(viewLifecycleOwner) { programs ->
+            if (programs.isNullOrEmpty()) {
+                recyclerView.visibility = View.GONE
+                emptyTextView.visibility = View.VISIBLE
+            } else {
+                recyclerView.visibility = View.VISIBLE
+                emptyTextView.visibility = View.GONE
+                adapter.submitList(programs)
+            }
         }
         return root
     }
@@ -44,10 +54,10 @@ class HomeFragment : Fragment() {
     }
 
     class HomeAdapter :
-        ListAdapter<String, HomeViewHolder>(object : DiffUtil.ItemCallback<String>() {
-            override fun areItemsTheSame(oldItem: String, newItem: String): Boolean =
-                oldItem == newItem
-            override fun areContentsTheSame(oldItem: String, newItem: String): Boolean =
+        ListAdapter<Program, HomeViewHolder>(object : DiffUtil.ItemCallback<Program>() {
+            override fun areItemsTheSame(oldItem: Program, newItem: Program): Boolean =
+                oldItem.id == newItem.id
+            override fun areContentsTheSame(oldItem: Program, newItem: Program): Boolean =
                 oldItem == newItem
         }) {
 
@@ -57,8 +67,10 @@ class HomeFragment : Fragment() {
         }
 
         override fun onBindViewHolder(holder: HomeViewHolder, position: Int) {
-            holder.textView.text = getItem(position)
-            holder.imageView.setImageResource(R.drawable.ic_camera_black_24dp)
+            val program = getItem(position)
+            holder.textView.text = program.name
+            holder.categoryView.text = program.category_name ?: ""
+            holder.imageView.setImageResource(R.drawable.ic_fitness)
         }
     }
 
@@ -66,5 +78,6 @@ class HomeFragment : Fragment() {
         RecyclerView.ViewHolder(binding.root) {
         val imageView: ImageView = binding.imageViewItemHome
         val textView: TextView = binding.textViewItemHome
+        val categoryView: TextView = binding.textViewItemHomeCategory
     }
 }

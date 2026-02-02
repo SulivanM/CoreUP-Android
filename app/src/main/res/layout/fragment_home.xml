@@ -30,4 +30,17 @@
         app:layout_constraintTop_toBottomOf="@id/text_home_title"
         tools:listitem="@layout/item_home" />
 
+    <TextView
+        android:id="@+id/text_no_programs"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Aucun programme disponible x)"
+        android:textColor="@color/spacex_white"
+        android:textSize="16sp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/text_home_title" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
