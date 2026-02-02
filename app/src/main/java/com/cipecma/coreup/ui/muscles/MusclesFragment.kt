@@ -26,7 +26,7 @@ class MusclesFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val musclesViewModel = ViewModelProvider(this).get(MusclesViewModel::class.java)
+        val musclesViewModel = ViewModelProvider(this)[MusclesViewModel::class.java]
 
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         val root: View = binding.root

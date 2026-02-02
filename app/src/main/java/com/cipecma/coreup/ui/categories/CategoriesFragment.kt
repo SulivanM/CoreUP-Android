@@ -26,7 +26,7 @@ class CategoriesFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val categoriesViewModel = ViewModelProvider(this).get(CategoriesViewModel::class.java)
+        val categoriesViewModel = ViewModelProvider(this)[CategoriesViewModel::class.java]
 
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         val root: View = binding.root
