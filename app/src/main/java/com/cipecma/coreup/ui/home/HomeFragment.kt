@@ -14,7 +14,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.cipecma.coreup.R
 import com.cipecma.coreup.databinding.FragmentHomeBinding
 import com.cipecma.coreup.databinding.ItemHomeBinding
-
 import com.cipecma.coreup.network.Program
 
 class HomeFragment : Fragment() {
@@ -27,7 +26,7 @@ class HomeFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val homeViewModel = ViewModelProvider(this).get(HomeViewModel::class.java)
+        val homeViewModel = ViewModelProvider(this)[HomeViewModel::class.java]
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         val root: View = binding.root
 
@@ -69,7 +68,7 @@ class HomeFragment : Fragment() {
         override fun onBindViewHolder(holder: HomeViewHolder, position: Int) {
             val program = getItem(position)
             holder.textView.text = program.name
-            holder.categoryView.text = program.category_name ?: ""
+            holder.categoryView.text = program.categoryName ?: ""
             holder.imageView.setImageResource(R.drawable.ic_fitness)
         }
     }

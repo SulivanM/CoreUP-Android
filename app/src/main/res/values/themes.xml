@@ -1,25 +1,39 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
     <style name="Theme.CoreUP" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Primary brand color. -->
         <item name="colorPrimary">@color/spacex_black</item>
         <item name="colorPrimaryVariant">@color/spacex_black</item>
         <item name="colorOnPrimary">@color/spacex_white</item>
-        <!-- Secondary brand color. -->
         <item name="colorSecondary">@color/spacex_white</item>
         <item name="colorSecondaryVariant">@color/spacex_black</item>
         <item name="colorOnSecondary">@color/spacex_black</item>
-        <!-- Status bar color. -->
         <item name="android:statusBarColor">@color/spacex_black</item>
-        <!-- Background and Surface -->
         <item name="android:windowBackground">@color/spacex_black</item>
         <item name="colorSurface">@color/spacex_black</item>
         <item name="colorOnSurface">@color/spacex_white</item>
         <item name="android:textColorPrimary">@color/spacex_white</item>
         <item name="android:editTextColor">@color/spacex_white</item>
 
-        <!-- Navigation View -->
         <item name="navigationViewStyle">@style/Widget.CoreUP.NavigationView</item>
+
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.CoreUP.MaterialAlertDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.CoreUP.MaterialAlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="backgroundColor">#121212</item>
+        <item name="colorSurface">#121212</item>
+        <item name="colorOnSurface">@color/spacex_white</item>
+        <item name="colorPrimary">@color/spacex_white</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.CoreUP.Dialog.Rounded</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.CoreUP.Button.TextButton.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.CoreUP.Button.TextButton.Dialog</item>
+    </style>
+
+    <style name="Widget.CoreUP.Button.TextButton.Dialog" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/spacex_white</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.CoreUP.Dialog.Rounded" parent="">
+        <item name="cornerSize">28dp</item>
     </style>
 
     <style name="Widget.CoreUP.NavigationView" parent="Widget.MaterialComponents.NavigationView">

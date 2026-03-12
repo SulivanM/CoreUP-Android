@@ -19,7 +19,7 @@ import androidx.navigation.ui.setupWithNavController
 import com.cipecma.coreup.auth.AuthManager
 import com.cipecma.coreup.databinding.ActivityMainBinding
 import com.cipecma.coreup.network.RetrofitClient
-import com.google.android.material.navigation.NavigationView
+import com.cipecma.coreup.util.AlertUtils
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -43,7 +43,6 @@ class MainActivity : AppCompatActivity() {
 
         fetchUserInfo()
 
-
         val navHostFragment =
             (supportFragmentManager.findFragmentById(R.id.nav_host_fragment_content_main) as NavHostFragment?)!!
         val navController = navHostFragment.navController
@@ -58,13 +57,11 @@ class MainActivity : AppCompatActivity() {
             setupActionBarWithNavController(navController, appBarConfiguration)
             it.setupWithNavController(navController)
             
-            // Handle Logout item click in drawer
             it.setNavigationItemSelectedListener { menuItem ->
                 if (menuItem.itemId == R.id.nav_logout) {
-                    logout()
+                    confirmLogout()
                     true
                 } else {
-                    // Let NavController handle other items
                     val handled = androidx.navigation.ui.NavigationUI.onNavDestinationSelected(menuItem, navController)
                     if (handled) binding.drawerLayout?.closeDrawers()
                     handled
@@ -84,21 +81,28 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        val result = super.onCreateOptionsMenu(menu)
-        val navView: NavigationView? = findViewById(R.id.nav_view)
-        if (navView == null) {
-            menuInflater.inflate(R.menu.overflow, menu)
-        }
-        return result
+        menuInflater.inflate(R.menu.overflow, menu)
+        return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.nav_logout -> {
-                logout()
+                confirmLogout()
+                return true
             }
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    private fun confirmLogout() {
+        AlertUtils.showConfirmation(
+            this,
+            "Déconnexion",
+            "Êtes-vous sûr de vouloir vous déconnecter ?"
+        ) {
+            logout()
+        }
     }
 
     private fun logout() {
@@ -119,7 +123,7 @@ class MainActivity : AppCompatActivity() {
             try {
                 val response = RetrofitClient.api.getUserInfo()
                 val user = response.user
-                nameText?.text = "${user.first_name} ${user.last_name}"
+                nameText?.text = "${user.firstName} ${user.lastName}"
                 emailText?.text = user.email
             } catch (e: Exception) {
                 Log.e("MainActivity", "Error fetching user info", e)

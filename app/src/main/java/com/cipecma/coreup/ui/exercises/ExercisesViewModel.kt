@@ -15,16 +15,16 @@ class ExercisesViewModel : ViewModel() {
     val exercises: LiveData<List<Exercise>> = _exercises
 
     init {
-        fetchExercises()
+        fetchData()
     }
 
-    fun fetchExercises() {
+    private fun fetchData() {
         viewModelScope.launch {
             try {
                 val response = RetrofitClient.api.getExercises()
-                _exercises.value = response
+                _exercises.postValue(response)
             } catch (e: Exception) {
-                Log.e("ExercisesViewModel", "Error fetching exercises", e)
+                Log.e("ExercisesViewModel", "Error fetching data", e)
             }
         }
     }

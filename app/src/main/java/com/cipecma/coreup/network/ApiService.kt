@@ -1,13 +1,14 @@
 package com.cipecma.coreup.network
 
+import com.google.gson.annotations.SerializedName
 import retrofit2.http.*
 
 data class LoginResponse(val token: String)
 
 data class User(
     val email: String,
-    val first_name: String,
-    val last_name: String
+    @SerializedName("first_name") val firstName: String,
+    @SerializedName("last_name") val lastName: String
 )
 
 data class UserInfoResponse(
@@ -17,22 +18,22 @@ data class UserInfoResponse(
 data class Program(
     val id: Int,
     val name: String,
-    val id_user: Int,
-    val id_cat: Int?,
-    val creator_name: String?,
-    val category_name: String?
+    @SerializedName("id_user") val userId: Int,
+    @SerializedName("id_cat") val categoryId: Int?,
+    @SerializedName("creator_name") val creatorName: String?,
+    @SerializedName("category_name") val categoryName: String?
 )
 
 data class Exercise(
     val id: String,
     val name: String,
     val description: String?,
-    val rest_time: Int,
+    @SerializedName("rest_time") val restTime: Int,
     val reps: Int,
-    val nber_series: Int,
-    val time_series: Int,
-    val id_cat: Int,
-    val id_muscle: Int
+    @SerializedName("nber_series") val seriesCount: Int,
+    @SerializedName("time_series") val timeSeries: Int,
+    @SerializedName("id_cat") val categoryId: Int,
+    @SerializedName("id_muscle") val muscleId: Int
 )
 
 interface ApiService {

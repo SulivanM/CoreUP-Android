@@ -6,6 +6,13 @@
     android:gravity="center"
     android:background="@color/spacex_black">
 
+    <ImageView
+        android:id="@+id/logoImage"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_marginBottom="16dp"
+        android:contentDescription="Logo CoreUP" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

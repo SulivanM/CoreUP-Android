@@ -1,38 +1,81 @@
 package com.cipecma.coreup.util
 
+import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
-import androidx.core.content.ContextCompat
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.toColorInt
 import com.cipecma.coreup.R
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 object AlertUtils {
 
-    fun showSuccess(context: Context, title: String, message: String, onDismiss: (() -> Unit)? = null) {
-        MaterialAlertDialogBuilder(context)
-            .setTitle(title)
-            .setMessage(message)
-            .setPositiveButton("OK") { dialog, _ ->
-                dialog.dismiss()
-                onDismiss?.invoke()
+    @SuppressLint("InflateParams")
+    fun showToast(context: Context, message: String, isError: Boolean = false) {
+        val activity = context as? Activity ?: return
+        val rootView = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
+
+        val inflater = LayoutInflater.from(context)
+        val toastView = inflater.inflate(R.layout.custom_toast, rootView, false)
+
+        val text = toastView.findViewById<TextView>(R.id.toast_text)
+        
+        text.text = message
+        
+        val iconRes = if (isError) R.drawable.ic_camera_black_24dp else R.drawable.ic_fitness
+        val color = if (isError) "#F44336".toColorInt() else "#4CAF50".toColorInt()
+        
+        val drawable = AppCompatResources.getDrawable(context, iconRes)
+        drawable?.setTint(color)
+        text.setCompoundDrawablesWithIntrinsicBounds(drawable, null, null, null)
+
+        val params = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            topMargin = 100
+        }
+        toastView.layoutParams = params
+
+        rootView.addView(toastView)
+
+        toastView.alpha = 0f
+        toastView.translationY = -50f
+        toastView.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(400)
+            .setInterpolator(AccelerateDecelerateInterpolator())
+            .withEndAction {
+                toastView.postDelayed({
+                    toastView.animate()
+                        .alpha(0f)
+                        .translationY(-50f)
+                        .setDuration(400)
+                        .setInterpolator(AccelerateDecelerateInterpolator())
+                        .withEndAction {
+                            rootView.removeView(toastView)
+                        }
+                        .start()
+                }, 2500)
             }
-            .setBackground(ContextCompat.getDrawable(context, android.R.color.background_dark))
-            .show()
+            .start()
     }
 
-    fun showError(context: Context, title: String, message: String) {
-        MaterialAlertDialogBuilder(context)
-            .setTitle(title)
-            .setMessage(message)
-            .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
-            .show()
+    fun showSuccess(context: Context, message: String, onDismiss: (() -> Unit)? = null) {
+        showToast(context, message, false)
+        onDismiss?.invoke()
     }
 
-    fun showInfo(context: Context, title: String, message: String) {
-        MaterialAlertDialogBuilder(context)
-            .setTitle(title)
-            .setMessage(message)
-            .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
-            .show()
+    fun showError(context: Context, message: String) {
+        showToast(context, message, true)
     }
 
     fun showConfirmation(context: Context, title: String, message: String, onConfirm: () -> Unit) {
@@ -40,7 +83,7 @@ object AlertUtils {
             .setTitle(title)
             .setMessage(message)
             .setPositiveButton("Oui") { _, _ -> onConfirm() }
-            .setNegativeButton("Non", null)
+            .setNegativeButton("Annuler", null)
             .show()
     }
 }

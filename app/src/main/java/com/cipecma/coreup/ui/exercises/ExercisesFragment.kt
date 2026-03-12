@@ -1,11 +1,12 @@
 package com.cipecma.coreup.ui.exercises
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
@@ -14,16 +15,15 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.cipecma.coreup.R
 import com.cipecma.coreup.databinding.FragmentHomeBinding
-import com.cipecma.coreup.databinding.ItemHomeBinding
-
-import com.cipecma.coreup.network.Exercise
 import com.cipecma.coreup.databinding.ItemExerciseBinding
+import com.cipecma.coreup.network.Exercise
 
 class ExercisesFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
+    @SuppressLint("SetTextI18n")
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -74,11 +74,12 @@ class ExercisesFragment : Fragment() {
             return ExercisesViewHolder(binding)
         }
 
+        @SuppressLint("SetTextI18n")
         override fun onBindViewHolder(holder: ExercisesViewHolder, position: Int) {
             val exercise = getItem(position)
             holder.nameView.text = exercise.name
             holder.descriptionView.text = exercise.description ?: ""
-            holder.detailsView.text = "${exercise.nber_series} séries x ${exercise.reps} reps | Repos: ${exercise.rest_time}s"
+            holder.detailsView.text = "${exercise.seriesCount} séries x ${exercise.reps} reps | Repos: ${exercise.restTime}s"
             holder.imageView.setImageResource(R.drawable.ic_fitness)
         }
     }
