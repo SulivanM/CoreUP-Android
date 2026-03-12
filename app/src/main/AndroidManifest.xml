@@ -30,6 +30,12 @@
             android:theme="@style/Theme.CoreUP.NoActionBar"
             tools:targetApi="24">
         </activity>
+        <activity
+            android:name=".ui.home.ProgramDetailActivity"
+            android:exported="false"
+            android:label="Détails du Programme"
+            android:theme="@style/Theme.CoreUP.NoActionBar">
+        </activity>
     </application>
 
 </manifest>

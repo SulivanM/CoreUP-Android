@@ -37,7 +37,6 @@ class ProgramDetailActivity : AppCompatActivity() {
         fetchProgramDetails()
 
         binding.fabAddExerciseToProgram.setOnClickListener {
-            // Ici on pourrait ouvrir une liste d'exercices à ajouter
             Toast.makeText(this, "Fonctionnalité d'ajout d'exercice à venir", Toast.LENGTH_SHORT).show()
         }
     }
@@ -49,7 +48,6 @@ class ProgramDetailActivity : AppCompatActivity() {
                 binding.textDetailTitle.text = program.name
                 binding.textDetailCategory.text = program.categoryName ?: "Sans catégorie"
                 
-                // Si l'API renvoie les exercices dans l'objet program
                 program.exercises?.let {
                     adapter().submitList(it)
                 }

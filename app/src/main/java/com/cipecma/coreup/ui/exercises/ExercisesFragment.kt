@@ -52,6 +52,9 @@ class ExercisesFragment : Fragment() {
                 adapter.submitList(exercises)
             }
         }
+
+        binding.fabAddProgram.visibility = View.GONE
+
         return root
     }
 
@@ -79,7 +82,13 @@ class ExercisesFragment : Fragment() {
             val exercise = getItem(position)
             holder.nameView.text = exercise.name
             holder.descriptionView.text = exercise.description ?: ""
-            holder.detailsView.text = "${exercise.seriesCount} séries x ${exercise.reps} reps | Repos: ${exercise.restTime}s"
+            
+            val details = if (exercise.timeSeries != null) {
+                "${exercise.seriesCount} séries x ${exercise.timeSeries} | Repos: ${exercise.restTime}s"
+            } else {
+                "${exercise.seriesCount} séries x ${exercise.reps} reps | Repos: ${exercise.restTime}s"
+            }
+            holder.detailsView.text = details
             holder.imageView.setImageResource(R.drawable.ic_fitness)
         }
     }
