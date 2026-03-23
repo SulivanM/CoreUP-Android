@@ -5,7 +5,29 @@
 
     <group android:checkableBehavior="single">
         <item
-            android:id="@+id/nav_logout"
-            android:title="Déconnexion" />
+            android:id="@+id/nav_home"
+            android:icon="@drawable/ic_home"
+            android:title="@string/menu_home" />
+        <item
+            android:id="@+id/nav_exercices"
+            android:icon="@drawable/ic_fitness"
+            android:title="Exercices" />
+        <item
+            android:id="@+id/nav_muscles"
+            android:icon="@drawable/ic_muscles"
+            android:title="Muscles" />
+        <item
+            android:id="@+id/nav_categories"
+            android:icon="@drawable/ic_categories"
+            android:title="Catégories" />
     </group>
+
+    <item android:title="Compte">
+        <menu>
+            <item
+                android:id="@+id/nav_logout"
+                android:icon="@drawable/ic_logout"
+                android:title="Déconnexion" />
+        </menu>
+    </item>
 </menu>

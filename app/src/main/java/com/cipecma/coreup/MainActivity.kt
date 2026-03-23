@@ -47,59 +47,54 @@ class MainActivity : AppCompatActivity() {
             (supportFragmentManager.findFragmentById(R.id.nav_host_fragment_content_main) as NavHostFragment?)!!
         val navController = navHostFragment.navController
 
-        binding.navView?.let {
-            appBarConfiguration = AppBarConfiguration(
-                setOf(
-                    R.id.nav_home, R.id.nav_exercices, R.id.nav_muscles, R.id.nav_categories
-                ),
-                binding.drawerLayout
-            )
-            setupActionBarWithNavController(navController, appBarConfiguration)
-            it.setupWithNavController(navController)
-            
-            it.setNavigationItemSelectedListener { menuItem ->
-                if (menuItem.itemId == R.id.nav_logout) {
-                    confirmLogout()
-                    true
-                } else {
-                    val handled = androidx.navigation.ui.NavigationUI.onNavDestinationSelected(menuItem, navController)
-                    if (handled) binding.drawerLayout?.closeDrawers()
-                    handled
+        // Navigation configuration (Drawer + Top Level Destinations)
+        val topLevelDestinations = setOf(
+            R.id.nav_home, R.id.nav_exercices, R.id.nav_muscles, R.id.nav_categories
+        )
+
+        appBarConfiguration = AppBarConfiguration(topLevelDestinations, binding.drawerLayout)
+        setupActionBarWithNavController(navController, appBarConfiguration)
+
+        // Setup Sidebar (Drawer) if it exists in current layout
+        binding.navView?.let { navView ->
+            navView.setupWithNavController(navController)
+            navView.setNavigationItemSelectedListener { menuItem ->
+                when (menuItem.itemId) {
+                    R.id.nav_logout -> {
+                        binding.drawerLayout?.closeDrawers()
+                        confirmLogout()
+                        true
+                    }
+                    else -> {
+                        val handled = androidx.navigation.ui.NavigationUI.onNavDestinationSelected(menuItem, navController)
+                        if (handled) binding.drawerLayout?.closeDrawers()
+                        handled
+                    }
                 }
             }
         }
 
-        binding.appBarMain.contentMain.bottomNavView.let {
-            appBarConfiguration = AppBarConfiguration(
-                setOf(
-                    R.id.nav_home, R.id.nav_exercices, R.id.nav_muscles, R.id.nav_categories
-                )
-            )
-            setupActionBarWithNavController(navController, appBarConfiguration)
-            it.setupWithNavController(navController)
-        }
+        // Setup Bottom Navigation
+        binding.appBarMain.contentMain.bottomNavView.setupWithNavController(navController)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.overflow, menu)
+        // Option menu removed as requested
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.nav_logout -> {
-                confirmLogout()
-                return true
-            }
-        }
         return super.onOptionsItemSelected(item)
     }
 
     private fun confirmLogout() {
         AlertUtils.showConfirmation(
-            this,
-            "Déconnexion",
-            "Êtes-vous sûr de vouloir vous déconnecter ?"
+            context = this,
+            title = "Déconnexion",
+            message = "Êtes-vous sûr de vouloir vous déconnecter de votre compte CoreUP ?",
+            positiveButtonText = "Se déconnecter",
+            negativeButtonText = "Rester",
+            isDestructive = true
         ) {
             logout()
         }
@@ -108,7 +103,11 @@ class MainActivity : AppCompatActivity() {
     private fun logout() {
         AuthManager.clearToken()
         getSharedPreferences("auth", MODE_PRIVATE).edit { clear() }
-        startActivity(Intent(this, LoginActivity::class.java))
+        
+        val intent = Intent(this, LoginActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        startActivity(intent)
         finish()
     }
 

@@ -10,6 +10,7 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.toColorInt
 import com.cipecma.coreup.R
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -78,12 +79,26 @@ object AlertUtils {
         showToast(context, message, true)
     }
 
-    fun showConfirmation(context: Context, title: String, message: String, onConfirm: () -> Unit) {
-        MaterialAlertDialogBuilder(context)
+    fun showConfirmation(
+        context: Context,
+        title: String,
+        message: String,
+        positiveButtonText: String = "Oui",
+        negativeButtonText: String = "Annuler",
+        isDestructive: Boolean = false,
+        onConfirm: () -> Unit
+    ) {
+        val builder = MaterialAlertDialogBuilder(context)
             .setTitle(title)
             .setMessage(message)
-            .setPositiveButton("Oui") { _, _ -> onConfirm() }
-            .setNegativeButton("Annuler", null)
-            .show()
+            .setPositiveButton(positiveButtonText) { _, _ -> onConfirm() }
+            .setNegativeButton(negativeButtonText, null)
+        
+        val dialog = builder.show()
+        
+        if (isDestructive) {
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                ?.setTextColor(ContextCompat.getColor(context, R.color.error_red))
+        }
     }
 }
