@@ -1,7 +1,7 @@
 package com.cipecma.coreup.ui.exercises
 
-import android.annotation.SuppressLint
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -34,10 +34,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
         val exerciseName = intent.getStringExtra("EXERCISE_NAME") ?: "DÉTAILS"
 
         binding.textExerciseTitle.text = exerciseName.uppercase()
-        
-        binding.toolbarExercise.setNavigationOnClickListener {
-            finish()
-        }
+        binding.toolbarExercise.setNavigationOnClickListener { finish() }
 
         setupRecyclerView()
         fetchExerciseDetails()
@@ -55,19 +52,24 @@ class ExerciseDetailActivity : AppCompatActivity() {
 
     private fun setupRecyclerView() {
         commentAdapter = CommentAdapter()
-        binding.recyclerComments.layoutManager = LinearLayoutManager(this)
-        binding.recyclerComments.adapter = commentAdapter
+        binding.recyclerComments.apply {
+            layoutManager = LinearLayoutManager(this@ExerciseDetailActivity)
+            adapter = commentAdapter
+        }
     }
 
     private fun fetchExerciseDetails() {
         lifecycleScope.launch {
             try {
-                val exercise = RetrofitClient.api.getExercise(exerciseId)
-                binding.textExerciseDescription.text = exercise.description ?: "Aucune description"
-                binding.textExerciseMuscle.text = (exercise.muscleName ?: "Inconnu").uppercase()
-                binding.textExerciseCategory.text = (exercise.categoryName ?: "Inconnu").uppercase()
+                val response = RetrofitClient.api.getExercise(exerciseId)
+                val exercise = response.data
+                binding.apply {
+                    textExerciseDescription.text = exercise.description ?: "Aucune description"
+                    textExerciseMuscle.text = (exercise.muscleName ?: "Inconnu").uppercase()
+                    textExerciseCategory.text = (exercise.categoryName ?: "Inconnu").uppercase()
+                }
             } catch (e: Exception) {
-                AlertUtils.showError(this@ExerciseDetailActivity, "Erreur chargement détails")
+                AlertUtils.showError(this@ExerciseDetailActivity, "Erreur lors du chargement des détails")
             }
         }
     }
@@ -76,18 +78,25 @@ class ExerciseDetailActivity : AppCompatActivity() {
         binding.loadingComments.visibility = View.VISIBLE
         lifecycleScope.launch {
             try {
-                val comments = RetrofitClient.api.getExerciseComments(exerciseId)
-                commentAdapter.submitList(ArrayList(comments))
-                
-                if (comments.isEmpty()) {
-                    binding.textNoComments.visibility = View.VISIBLE
-                    binding.recyclerComments.visibility = View.GONE
+                val response = RetrofitClient.api.getExerciseComments(exerciseId)
+                if (response.isSuccessful) {
+                    val comments = response.body()?.data ?: emptyList()
+                    commentAdapter.submitList(comments)
+                    
+                    if (comments.isEmpty()) {
+                        binding.textNoComments.visibility = View.VISIBLE
+                        binding.recyclerComments.visibility = View.GONE
+                    } else {
+                        binding.textNoComments.visibility = View.GONE
+                        binding.recyclerComments.visibility = View.VISIBLE
+                    }
                 } else {
-                    binding.textNoComments.visibility = View.GONE
-                    binding.recyclerComments.visibility = View.VISIBLE
+                    Log.e("ExerciseDetail", "API Error: ${response.code()}")
+                    AlertUtils.showError(this@ExerciseDetailActivity, "Erreur serveur : ${response.code()}")
                 }
             } catch (e: Exception) {
-                // Ignore
+                Log.e("ExerciseDetail", "Error fetching comments", e)
+                AlertUtils.showError(this@ExerciseDetailActivity, "Erreur lors du chargement des commentaires")
             } finally {
                 binding.loadingComments.visibility = View.GONE
             }
@@ -111,26 +120,27 @@ class ExerciseDetailActivity : AppCompatActivity() {
         }
     }
 
-    class CommentAdapter : ListAdapter<ExerciseComment, CommentViewHolder>(object : DiffUtil.ItemCallback<ExerciseComment>() {
-        override fun areItemsTheSame(oldItem: ExerciseComment, newItem: ExerciseComment): Boolean = oldItem.id == newItem.id
-        override fun areContentsTheSame(oldItem: ExerciseComment, newItem: ExerciseComment): Boolean = oldItem == newItem
-    }) {
+    class CommentAdapter : ListAdapter<ExerciseComment, CommentViewHolder>(DiffCallback) {
+        object DiffCallback : DiffUtil.ItemCallback<ExerciseComment>() {
+            override fun areItemsTheSame(oldItem: ExerciseComment, newItem: ExerciseComment): Boolean = oldItem.id == newItem.id
+            override fun areContentsTheSame(oldItem: ExerciseComment, newItem: ExerciseComment): Boolean = oldItem == newItem
+        }
+
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CommentViewHolder {
             val binding = ItemCommentBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             return CommentViewHolder(binding)
         }
 
         override fun onBindViewHolder(holder: CommentViewHolder, position: Int) {
-            val comment = getItem(position)
-            holder.userName.text = (comment.userName ?: "Utilisateur").uppercase()
-            holder.content.text = comment.content
-            holder.date.text = comment.createdAt?.substringBefore(" ") ?: ""
+            holder.bind(getItem(position))
         }
     }
 
-    class CommentViewHolder(binding: ItemCommentBinding) : RecyclerView.ViewHolder(binding.root) {
-        val userName = binding.textCommentUser
-        val content = binding.textCommentContent
-        val date = binding.textCommentDate
+    class CommentViewHolder(private val binding: ItemCommentBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(comment: ExerciseComment) {
+            binding.textCommentUser.text = (comment.userName ?: "Utilisateur").uppercase()
+            binding.textCommentContent.text = comment.content
+            binding.textCommentDate.text = comment.createdAt?.substringBefore(" ") ?: ""
+        }
     }
 }

@@ -4,8 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
-import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
@@ -27,20 +25,20 @@ class MusclesFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         val musclesViewModel = ViewModelProvider(this)[MusclesViewModel::class.java]
-
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        val root: View = binding.root
 
         binding.textHomeTitle.text = getString(R.string.menu_muscles)
 
         val adapter = MusclesAdapter()
-        binding.recyclerviewHome.layoutManager = LinearLayoutManager(context)
-        binding.recyclerviewHome.adapter = adapter
+        binding.recyclerviewHome.apply {
+            layoutManager = LinearLayoutManager(context)
+            this.adapter = adapter
+        }
 
         musclesViewModel.muscles.observe(viewLifecycleOwner) {
             adapter.submitList(it)
         }
-        return root
+        return binding.root
     }
 
     override fun onDestroyView() {
@@ -48,14 +46,12 @@ class MusclesFragment : Fragment() {
         _binding = null
     }
 
-    class MusclesAdapter :
-        ListAdapter<String, MusclesViewHolder>(object : DiffUtil.ItemCallback<String>() {
-            override fun areItemsTheSame(oldItem: String, newItem: String): Boolean =
-                oldItem == newItem
-
-            override fun areContentsTheSame(oldItem: String, newItem: String): Boolean =
-                oldItem == newItem
-        }) {
+    class MusclesAdapter : ListAdapter<String, MusclesViewHolder>(DiffCallback) {
+        
+        object DiffCallback : DiffUtil.ItemCallback<String>() {
+            override fun areItemsTheSame(oldItem: String, newItem: String): Boolean = oldItem == newItem
+            override fun areContentsTheSame(oldItem: String, newItem: String): Boolean = oldItem == newItem
+        }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MusclesViewHolder {
             val binding = ItemHomeBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -63,13 +59,14 @@ class MusclesFragment : Fragment() {
         }
 
         override fun onBindViewHolder(holder: MusclesViewHolder, position: Int) {
-            holder.textView.text = getItem(position)
-            holder.imageView.setImageResource(R.drawable.ic_camera_black_24dp)
+            holder.bind(getItem(position))
         }
     }
 
-    class MusclesViewHolder(binding: ItemHomeBinding) : RecyclerView.ViewHolder(binding.root) {
-        val textView: TextView = binding.textViewItemHome
-        val imageView: ImageView = binding.imageViewItemHome
+    class MusclesViewHolder(private val binding: ItemHomeBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(muscle: String) {
+            binding.textViewItemHome.text = muscle
+            binding.imageViewItemHome.setImageResource(R.drawable.ic_camera_black_24dp)
+        }
     }
 }

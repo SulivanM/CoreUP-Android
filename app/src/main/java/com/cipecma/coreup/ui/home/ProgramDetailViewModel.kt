@@ -5,10 +5,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cipecma.coreup.network.Exercise
-import com.cipecma.coreup.network.Program
-import com.cipecma.coreup.network.ProgramExerciseRequest
-import com.cipecma.coreup.network.RetrofitClient
+import com.cipecma.coreup.network.*
 import kotlinx.coroutines.launch
 
 class ProgramDetailViewModel : ViewModel() {
@@ -32,21 +29,28 @@ class ProgramDetailViewModel : ViewModel() {
         _isLoading.value = true
         viewModelScope.launch {
             try {
-                // On récupère les infos du programme
                 val programResponse = RetrofitClient.api.getProgram(programId)
                 
-                // On récupère les exercices liés au programme via la route spécifique
-                // car le find($id) du controller Program de l'API CodeIgniter ne fait pas de join
-                val workoutsResponse = RetrofitClient.api.getProgramExercises(programId)
+                val workoutsResponse = try {
+                    val response = RetrofitClient.api.getProgramExercises(programId)
+                    if (response.isSuccessful) {
+                        response.body()?.data ?: emptyList()
+                    } else {
+                        Log.e("ProgramDetailVM", "API error: ${response.code()}")
+                        emptyList()
+                    }
+                } catch (e: Exception) {
+                    Log.e("ProgramDetailVM", "Network error", e)
+                    emptyList()
+                }
                 
-                // On mappe les ProgramExercise (workouts) en objets Exercise pour l'adapter
                 val exercises = workoutsResponse.map { workout ->
                     Exercise(
-                        id = workout.id, // ID unique de la liaison
-                        name = workout.exerciseName ?: "Exercice",
-                        description = null,
-                        restTime = 0,
-                        reps = workout.reps,
+                        id = workout.exerciseId,
+                        name = workout.exerciseName ?: "Exercice #${workout.exerciseId}",
+                        description = workout.description,
+                        restTime = workout.restTime ?: 0,
+                        reps = workout.reps ?: 0,
                         seriesCount = workout.seriesCount ?: 0,
                         timeSeries = null,
                         categoryId = 0,
@@ -56,15 +60,12 @@ class ProgramDetailViewModel : ViewModel() {
                     )
                 }
                 
-                // On met à jour l'objet program avec sa liste d'exercices
-                _program.value = programResponse.copy(exercises = exercises)
-                
-                Log.d("ProgramDetailVM", "Programme chargé avec ${exercises.size} exercices")
+                _program.postValue(programResponse.copy(exercises = exercises))
             } catch (e: Exception) {
                 Log.e("ProgramDetailViewModel", "Error fetching program details", e)
-                _error.value = "Erreur lors de la récupération des détails"
+                _error.postValue("Erreur : ${e.localizedMessage ?: "Problème de connexion"}")
             } finally {
-                _isLoading.value = false
+                _isLoading.postValue(false)
             }
         }
     }
@@ -73,7 +74,11 @@ class ProgramDetailViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 val response = RetrofitClient.api.getExercises()
-                _exercises.value = response
+                if (response.isSuccessful) {
+                    _exercises.postValue(response.body()?.data ?: emptyList())
+                } else {
+                    Log.e("ProgramDetailViewModel", "API Error: ${response.code()}")
+                }
             } catch (e: Exception) {
                 Log.e("ProgramDetailViewModel", "Error fetching exercises", e)
             }
@@ -90,17 +95,13 @@ class ProgramDetailViewModel : ViewModel() {
                     weight = weight,
                     seriesCount = series
                 )
-                
-                // POST programs/{id}/exercices
                 RetrofitClient.api.addExerciseToProgram(programId, request)
-                
-                _exerciseAdded.value = true
-                // Rechargement immédiat des détails pour mettre à jour la liste
+                _exerciseAdded.postValue(true)
                 fetchProgramDetails(programId)
             } catch (e: Exception) {
-                Log.e("API_DEBUG", "ERREUR LORS DE L'AJOUT", e)
-                _error.value = "Erreur lors de l'ajout de l'exercice"
-                _isLoading.value = false
+                Log.e("API_DEBUG", "Error adding exercise", e)
+                _error.postValue("Erreur lors de l'ajout de l'exercice")
+                _isLoading.postValue(false)
             }
         }
     }

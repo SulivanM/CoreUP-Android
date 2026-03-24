@@ -26,7 +26,6 @@ object AlertUtils {
         val toastView = inflater.inflate(R.layout.custom_toast, rootView, false)
 
         val text = toastView.findViewById<TextView>(R.id.toast_text)
-        
         text.text = message
         
         val iconRes = if (isError) R.drawable.ic_camera_black_24dp else R.drawable.ic_fitness
@@ -97,7 +96,7 @@ object AlertUtils {
         val dialog = builder.show()
         
         if (isDestructive) {
-            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
                 ?.setTextColor(ContextCompat.getColor(context, R.color.error_red))
         }
     }

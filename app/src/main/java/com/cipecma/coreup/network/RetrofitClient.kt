@@ -7,18 +7,28 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
     private const val BASE_URL = "https://slam.cipecma.net/2426/smichel/coreup/api/"
-    private val authenticatedClient : OkHttpClient
+
+    private val authenticatedClient: OkHttpClient
         get() = OkHttpClient.Builder()
             .addInterceptor { chain ->
+                val request = chain.request()
                 val token = AuthManager.getToken()
-                val request = if (token != null) {
-                    chain.request().newBuilder()
+                val authenticatedRequest = if (token != null) {
+                    request.newBuilder()
                         .addHeader("Authorization", "Bearer $token")
                         .build()
                 } else {
-                    chain.request()
+                    request
                 }
-                chain.proceed(request)
+
+                val response = chain.proceed(authenticatedRequest)
+
+                if (!response.isSuccessful || response.body != null) {
+                    android.util.Log.d("API_DEBUG", "URL: ${request.url}")
+                    android.util.Log.d("API_DEBUG", "Code: ${response.code}")
+                }
+
+                response
             }
             .build()
 

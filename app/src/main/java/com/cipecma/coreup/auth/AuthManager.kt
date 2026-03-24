@@ -7,7 +7,7 @@ object AuthManager {
         token = newToken
     }
 
-    fun getToken() : String? = token
+    fun getToken(): String? = token
 
     fun isLoggedIn(): Boolean = token != null
 

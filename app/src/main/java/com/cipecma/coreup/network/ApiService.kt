@@ -1,6 +1,7 @@
 package com.cipecma.coreup.network
 
 import com.google.gson.annotations.SerializedName
+import retrofit2.Response
 import retrofit2.http.*
 
 data class LoginResponse(val token: String)
@@ -61,7 +62,9 @@ data class ProgramExercise(
     @SerializedName("exercice_name") val exerciseName: String?,
     val reps: Int?,
     val weight: Double?,
-    @SerializedName("nber_series") val seriesCount: Int?
+    @SerializedName("nber_series") val seriesCount: Int?,
+    @SerializedName("rest_time") val restTime: Int?,
+    val description: String?
 )
 
 data class ProgramExerciseRequest(
@@ -107,9 +110,8 @@ interface ApiService {
     @GET("auth/login/info")
     suspend fun getUserInfo(): UserInfoResponse
 
-    // Programs
     @GET("programs")
-    suspend fun getPrograms(): List<Program>
+    suspend fun getPrograms(): Response<ApiResponse<List<Program>>>
 
     @GET("programs/{id}")
     suspend fun getProgram(@Path("id") id: Int): Program
@@ -121,11 +123,10 @@ interface ApiService {
     suspend fun updateProgram(@Path("id") id: Int, @Body program: ProgramRequest): Program
 
     @DELETE("programs/{id}")
-    suspend fun deleteProgram(@Path("id") id: Int): retrofit2.Response<Unit>
+    suspend fun deleteProgram(@Path("id") id: Int): Response<Unit>
 
-    // Program Exercises (Workouts)
     @GET("programs/{id}/exercices")
-    suspend fun getProgramExercises(@Path("id") programId: Int): List<ProgramExercise>
+    suspend fun getProgramExercises(@Path("id") programId: Int): Response<ApiResponse<List<ProgramExercise>>>
 
     @POST("programs/{id}/exercices")
     suspend fun addExerciseToProgram(
@@ -144,28 +145,26 @@ interface ApiService {
     suspend fun deleteProgramExercise(
         @Path("id") programId: Int,
         @Path("workoutId") workoutId: Int
-    ): retrofit2.Response<Unit>
+    ): Response<Unit>
 
-    // Exercises
     @GET("exercice")
-    suspend fun getExercises(): List<Exercise>
+    suspend fun getExercises(): Response<ApiResponse<List<Exercise>>>
 
     @GET("exercice/{id}")
-    suspend fun getExercise(@Path("id") id: Int): Exercise
+    suspend fun getExercise(@Path("id") id: Int): ApiResponse<Exercise>
 
-    // Exercise Comments
     @GET("exercice/{id}/comments")
-    suspend fun getExerciseComments(@Path("id") exerciseId: Int): List<ExerciseComment>
+    suspend fun getExerciseComments(@Path("id") exerciseId: Int): Response<ApiResponse<List<ExerciseComment>>>
 
     @POST("exercice/{id}/comments")
     suspend fun addExerciseComment(
         @Path("id") exerciseId: Int,
         @Body request: ExerciseCommentRequest
-    ): retrofit2.Response<Unit>
+    ): Response<Unit>
 
     @GET("categories")
-    suspend fun getCategories(): List<Category>
+    suspend fun getCategories(): Response<ApiResponse<List<Category>>>
 
     @GET("muscles")
-    suspend fun getMuscles(): List<Muscle>
+    suspend fun getMuscles(): Response<List<Muscle>>
 }

@@ -6,8 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -35,14 +33,15 @@ class ProgramDetailActivity : AppCompatActivity() {
         programId = intent.getIntExtra("PROGRAM_ID", -1)
         val programName = intent.getStringExtra("PROGRAM_NAME") ?: "DÉTAILS"
 
+        binding.textProgramToolbarTitle.text = programName.uppercase()
         binding.textDetailTitle.text = programName.uppercase()
-
-        binding.btnBack.setOnClickListener {
-            finish()
-        }
+        binding.toolbarProgram.setNavigationOnClickListener { finish() }
 
         val adapter = ExerciseAdapter()
-        binding.recyclerProgramExercises.adapter = adapter
+        binding.recyclerProgramExercises.apply {
+            layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@ProgramDetailActivity)
+            this.adapter = adapter
+        }
 
         setupObservers()
 
@@ -55,10 +54,11 @@ class ProgramDetailActivity : AppCompatActivity() {
 
     private fun setupObservers() {
         viewModel.program.observe(this) { program ->
-            binding.textDetailTitle.text = program.name.uppercase()
+            val nameUpper = program.name.uppercase()
+            binding.textProgramToolbarTitle.text = nameUpper
+            binding.textDetailTitle.text = nameUpper
             binding.textDetailCategory.text = (program.categoryName ?: "SANS CATÉGORIE").uppercase()
-            val exercises = program.exercises ?: emptyList()
-            (binding.recyclerProgramExercises.adapter as ExerciseAdapter).submitList(ArrayList(exercises))
+            (binding.recyclerProgramExercises.adapter as ExerciseAdapter).submitList(program.exercises ?: emptyList())
         }
 
         viewModel.isLoading.observe(this) { isLoading ->
@@ -115,35 +115,37 @@ class ProgramDetailActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    class ExerciseAdapter : ListAdapter<Exercise, ExerciseViewHolder>(object : DiffUtil.ItemCallback<Exercise>() {
-        override fun areItemsTheSame(oldItem: Exercise, newItem: Exercise): Boolean = oldItem.id == newItem.id
-        override fun areContentsTheSame(oldItem: Exercise, newItem: Exercise): Boolean = oldItem == newItem
-    }) {
+    class ExerciseAdapter : ListAdapter<Exercise, ExerciseViewHolder>(DiffCallback) {
+        object DiffCallback : DiffUtil.ItemCallback<Exercise>() {
+            override fun areItemsTheSame(oldItem: Exercise, newItem: Exercise): Boolean = oldItem.id == newItem.id
+            override fun areContentsTheSame(oldItem: Exercise, newItem: Exercise): Boolean = oldItem == newItem
+        }
+
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ExerciseViewHolder {
             val binding = ItemExerciseBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             return ExerciseViewHolder(binding)
         }
 
-        @SuppressLint("SetTextI18n")
         override fun onBindViewHolder(holder: ExerciseViewHolder, position: Int) {
-            val exercise = getItem(position)
-            holder.nameText.text = exercise.name.uppercase()
-            holder.descriptionText.text = exercise.description ?: ""
-            
-            val details = if (exercise.timeSeries != null) {
-                "${exercise.seriesCount} SÉRIES X ${exercise.timeSeries} | REPOS: ${exercise.restTime}S"
-            } else {
-                "${exercise.seriesCount} SÉRIES X ${exercise.reps} REPS | REPOS: ${exercise.restTime}S"
-            }
-            holder.detailText.text = details
-            holder.imageView.setImageResource(R.drawable.ic_fitness)
+            holder.bind(getItem(position))
         }
     }
 
-    class ExerciseViewHolder(binding: ItemExerciseBinding) : RecyclerView.ViewHolder(binding.root) {
-        val nameText: TextView = binding.textViewExerciseName
-        val descriptionText: TextView = binding.textViewExerciseDescription
-        val detailText: TextView = binding.textViewExerciseDetails
-        val imageView: ImageView = binding.imageViewItemExercise
+    class ExerciseViewHolder(private val binding: ItemExerciseBinding) : RecyclerView.ViewHolder(binding.root) {
+        @SuppressLint("SetTextI18n")
+        fun bind(exercise: Exercise) {
+            binding.apply {
+                textViewExerciseName.text = exercise.name.uppercase()
+                textViewExerciseDescription.text = exercise.description ?: ""
+                
+                val details = if (exercise.timeSeries != null) {
+                    "${exercise.seriesCount} SÉRIES X ${exercise.timeSeries} | REPOS: ${exercise.restTime}S"
+                } else {
+                    "${exercise.seriesCount} SÉRIES X ${exercise.reps} REPS | REPOS: ${exercise.restTime}S"
+                }
+                textViewExerciseDetails.text = details
+                imageViewItemExercise.setImageResource(R.drawable.ic_fitness)
+            }
+        }
     }
 }

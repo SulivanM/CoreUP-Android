@@ -7,12 +7,7 @@ import androidx.lifecycle.ViewModel
 class CategoriesViewModel : ViewModel() {
 
     private val _categories = MutableLiveData<List<String>>().apply {
-        value = listOf(
-            "Musculation",
-            "Cardio",
-            "Yoga",
-            "Crossfit"
-        )
+        value = listOf("Musculation", "Cardio", "Yoga", "Crossfit")
     }
     val categories: LiveData<List<String>> = _categories
 }

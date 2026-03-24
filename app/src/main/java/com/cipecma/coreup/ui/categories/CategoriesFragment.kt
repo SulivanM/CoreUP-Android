@@ -27,20 +27,20 @@ class CategoriesFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         val categoriesViewModel = ViewModelProvider(this)[CategoriesViewModel::class.java]
-
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        val root: View = binding.root
 
         binding.textHomeTitle.text = getString(R.string.menu_categories)
 
         val adapter = CategoriesAdapter()
-        binding.recyclerviewHome.layoutManager = LinearLayoutManager(context)
-        binding.recyclerviewHome.adapter = adapter
+        binding.recyclerviewHome.apply {
+            layoutManager = LinearLayoutManager(context)
+            this.adapter = adapter
+        }
 
         categoriesViewModel.categories.observe(viewLifecycleOwner) {
             adapter.submitList(it)
         }
-        return root
+        return binding.root
     }
 
     override fun onDestroyView() {
@@ -48,14 +48,12 @@ class CategoriesFragment : Fragment() {
         _binding = null
     }
 
-    class CategoriesAdapter :
-        ListAdapter<String, CategoriesViewHolder>(object : DiffUtil.ItemCallback<String>() {
-            override fun areItemsTheSame(oldItem: String, newItem: String): Boolean =
-                oldItem == newItem
-
-            override fun areContentsTheSame(oldItem: String, newItem: String): Boolean =
-                oldItem == newItem
-        }) {
+    class CategoriesAdapter : ListAdapter<String, CategoriesViewHolder>(DiffCallback) {
+        
+        object DiffCallback : DiffUtil.ItemCallback<String>() {
+            override fun areItemsTheSame(oldItem: String, newItem: String): Boolean = oldItem == newItem
+            override fun areContentsTheSame(oldItem: String, newItem: String): Boolean = oldItem == newItem
+        }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoriesViewHolder {
             val binding = ItemHomeBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -63,13 +61,14 @@ class CategoriesFragment : Fragment() {
         }
 
         override fun onBindViewHolder(holder: CategoriesViewHolder, position: Int) {
-            holder.textView.text = getItem(position)
-            holder.imageView.setImageResource(R.drawable.ic_camera_black_24dp)
+            holder.bind(getItem(position))
         }
     }
 
-    class CategoriesViewHolder(binding: ItemHomeBinding) : RecyclerView.ViewHolder(binding.root) {
-        val textView: TextView = binding.textViewItemHome
-        val imageView: ImageView = binding.imageViewItemHome
+    class CategoriesViewHolder(private val binding: ItemHomeBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(category: String) {
+            binding.textViewItemHome.text = category
+            binding.imageViewItemHome.setImageResource(R.drawable.ic_camera_black_24dp)
+        }
     }
 }

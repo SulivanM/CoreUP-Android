@@ -2,7 +2,10 @@ package com.cipecma.coreup
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.*
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.lifecycle.lifecycleScope
@@ -61,7 +64,7 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun login (email: String, password: String) {
+    private fun login(email: String, password: String) {
         lifecycleScope.launch {
             try {
                 val response = RetrofitClient.api.login(email, password)
@@ -80,12 +83,8 @@ class LoginActivity : AppCompatActivity() {
                 }
             } catch (e: HttpException) {
                 when (e.code()) {
-                    401 -> {
-                        AlertUtils.showError(this@LoginActivity, "Email ou mot de passe incorrect.")
-                    }
-                    else -> {
-                        AlertUtils.showError(this@LoginActivity, "Erreur du serveur : ${e.code()}")
-                    }
+                    401 -> AlertUtils.showError(this@LoginActivity, "Email ou mot de passe incorrect.")
+                    else -> AlertUtils.showError(this@LoginActivity, "Erreur du serveur : ${e.code()}")
                 }
             } catch (_: IOException) {
                 AlertUtils.showError(this@LoginActivity, "Impossible de contacter le serveur.")

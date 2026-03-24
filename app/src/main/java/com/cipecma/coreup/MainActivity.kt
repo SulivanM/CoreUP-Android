@@ -42,11 +42,9 @@ class MainActivity : AppCompatActivity() {
 
         fetchUserInfo()
 
-        val navHostFragment =
-            (supportFragmentManager.findFragmentById(R.id.nav_host_fragment_content_main) as NavHostFragment?)!!
-        val navController = navHostFragment.navController
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_content_main) as NavHostFragment?
+        val navController = navHostFragment!!.navController
 
-        // Navigation configuration (Drawer + Top Level Destinations)
         val topLevelDestinations = setOf(
             R.id.nav_home, R.id.nav_exercices, R.id.nav_muscles, R.id.nav_categories
         )
@@ -54,7 +52,6 @@ class MainActivity : AppCompatActivity() {
         appBarConfiguration = AppBarConfiguration(topLevelDestinations, binding.drawerLayout)
         setupActionBarWithNavController(navController, appBarConfiguration)
 
-        // Setup Sidebar (Drawer) if it exists in current layout
         binding.navView?.let { navView ->
             navView.setupWithNavController(navController)
             navView.setNavigationItemSelectedListener { menuItem ->
@@ -73,12 +70,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Setup Bottom Navigation
         binding.appBarMain.contentMain.bottomNavView.setupWithNavController(navController)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        // Option menu removed as requested
         return true
     }
 

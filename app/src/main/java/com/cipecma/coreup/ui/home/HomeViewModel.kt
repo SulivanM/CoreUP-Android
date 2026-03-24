@@ -35,12 +35,17 @@ class HomeViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 val response = RetrofitClient.api.getPrograms()
-                _programs.value = response
+                if (response.isSuccessful) {
+                    _programs.postValue(response.body()?.data ?: emptyList())
+                } else {
+                    Log.e("HomeViewModel", "API Error: ${response.code()}")
+                    _error.postValue("Erreur serveur : ${response.code()}")
+                }
             } catch (e: Exception) {
                 Log.e("HomeViewModel", "Error fetching programs", e)
-                _error.value = "Erreur lors de la récupération des programmes"
+                _error.postValue("Erreur lors de la récupération des programmes")
             } finally {
-                _isLoading.value = false
+                _isLoading.postValue(false)
             }
         }
     }
@@ -49,7 +54,11 @@ class HomeViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 val response = RetrofitClient.api.getCategories()
-                _categories.value = response
+                if (response.isSuccessful) {
+                    _categories.postValue(response.body()?.data ?: emptyList())
+                } else {
+                    Log.e("HomeViewModel", "API Error: ${response.code()}")
+                }
             } catch (e: Exception) {
                 Log.e("HomeViewModel", "Error fetching categories", e)
             }
@@ -64,8 +73,8 @@ class HomeViewModel : ViewModel() {
                 fetchPrograms()
             } catch (e: Exception) {
                 Log.e("HomeViewModel", "Error creating program", e)
-                _error.value = "Erreur lors de la création du programme"
-                _isLoading.value = false
+                _error.postValue("Erreur lors de la création du programme")
+                _isLoading.postValue(false)
             }
         }
     }
@@ -78,8 +87,8 @@ class HomeViewModel : ViewModel() {
                 fetchPrograms()
             } catch (e: Exception) {
                 Log.e("HomeViewModel", "Error updating program", e)
-                _error.value = "Erreur lors de la modification du programme"
-                _isLoading.value = false
+                _error.postValue("Erreur lors de la modification du programme")
+                _isLoading.postValue(false)
             }
         }
     }
@@ -92,8 +101,8 @@ class HomeViewModel : ViewModel() {
                 fetchPrograms()
             } catch (e: Exception) {
                 Log.e("HomeViewModel", "Error deleting program", e)
-                _error.value = "Erreur lors de la suppression du programme"
-                _isLoading.value = false
+                _error.postValue("Erreur lors de la suppression du programme")
+                _isLoading.postValue(false)
             }
         }
     }

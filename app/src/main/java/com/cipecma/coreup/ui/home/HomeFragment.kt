@@ -7,11 +7,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
-import android.widget.EditText
-import android.widget.Spinner
-import android.widget.TextView
-import android.widget.Toast
+import android.widget.*
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
@@ -35,31 +31,23 @@ class HomeFragment : Fragment() {
     ): View {
         homeViewModel = ViewModelProvider(this)[HomeViewModel::class.java]
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        val root: View = binding.root
 
-        val recyclerView = binding.recyclerviewHome
-        val emptyTextView = binding.textNoPrograms
-        val loadingSpinner = binding.loadingSpinner
-        
-        val adapter = HomeAdapter(
-            onItemClick = { program -> showProgramOptions(program) }
-        )
-        
-        recyclerView.adapter = adapter
+        val adapter = HomeAdapter { program -> showProgramOptions(program) }
+        binding.recyclerviewHome.adapter = adapter
         
         homeViewModel.programs.observe(viewLifecycleOwner) { programs ->
             if (programs.isNullOrEmpty()) {
-                recyclerView.visibility = View.GONE
-                emptyTextView.visibility = View.VISIBLE
+                binding.recyclerviewHome.visibility = View.GONE
+                binding.textNoPrograms.visibility = View.VISIBLE
             } else {
-                recyclerView.visibility = View.VISIBLE
-                emptyTextView.visibility = View.GONE
+                binding.recyclerviewHome.visibility = View.VISIBLE
+                binding.textNoPrograms.visibility = View.GONE
                 adapter.submitList(programs)
             }
         }
 
         homeViewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
-            loadingSpinner.visibility = if (isLoading) View.VISIBLE else View.GONE
+            binding.loadingSpinner.visibility = if (isLoading) View.VISIBLE else View.GONE
         }
 
         homeViewModel.error.observe(viewLifecycleOwner) { errorMessage ->
@@ -69,11 +57,9 @@ class HomeFragment : Fragment() {
             }
         }
 
-        binding.fabAddProgram.setOnClickListener {
-            showAddProgramDialog()
-        }
+        binding.fabAddProgram.setOnClickListener { showAddProgramDialog() }
 
-        return root
+        return binding.root
     }
 
     private fun showProgramOptions(program: Program) {
@@ -197,32 +183,30 @@ class HomeFragment : Fragment() {
         _binding = null
     }
 
-    class HomeAdapter(private val onItemClick: (Program) -> Unit) :
-        ListAdapter<Program, HomeViewHolder>(object : DiffUtil.ItemCallback<Program>() {
-            override fun areItemsTheSame(oldItem: Program, newItem: Program): Boolean =
-                oldItem.id == newItem.id
-            override fun areContentsTheSame(oldItem: Program, newItem: Program): Boolean =
-                oldItem == newItem
-        }) {
+    class HomeAdapter(private val onItemClick: (Program) -> Unit) : ListAdapter<Program, HomeViewHolder>(DiffCallback) {
+        object DiffCallback : DiffUtil.ItemCallback<Program>() {
+            override fun areItemsTheSame(oldItem: Program, newItem: Program): Boolean = oldItem.id == newItem.id
+            override fun areContentsTheSame(oldItem: Program, newItem: Program): Boolean = oldItem == newItem
+        }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HomeViewHolder {
             val binding = ItemHomeBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            return HomeViewHolder(binding)
+            return HomeViewHolder(binding, onItemClick)
         }
 
         override fun onBindViewHolder(holder: HomeViewHolder, position: Int) {
-            val program = getItem(position)
-            holder.textView.text = program.name
-            holder.categoryView.text = program.categoryName ?: "Sans catégorie"
-            holder.imageView.setImageResource(R.drawable.ic_fitness)
-            holder.itemView.setOnClickListener { onItemClick(program) }
+            holder.bind(getItem(position))
         }
     }
 
-    class HomeViewHolder(binding: ItemHomeBinding) :
-        RecyclerView.ViewHolder(binding.root) {
-        val imageView: android.widget.ImageView = binding.imageViewItemHome
-        val textView: TextView = binding.textViewItemHome
-        val categoryView: TextView = binding.textViewItemHomeCategory
+    class HomeViewHolder(private val binding: ItemHomeBinding, private val onItemClick: (Program) -> Unit) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(program: Program) {
+            binding.apply {
+                textViewItemHome.text = program.name
+                textViewItemHomeCategory.text = program.categoryName ?: "Sans catégorie"
+                imageViewItemHome.setImageResource(R.drawable.ic_fitness)
+                root.setOnClickListener { onItemClick(program) }
+            }
+        }
     }
 }

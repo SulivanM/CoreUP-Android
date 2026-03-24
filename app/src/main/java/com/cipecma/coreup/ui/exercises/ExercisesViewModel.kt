@@ -22,7 +22,11 @@ class ExercisesViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 val response = RetrofitClient.api.getExercises()
-                _exercises.postValue(response)
+                if (response.isSuccessful) {
+                    _exercises.postValue(response.body()?.data ?: emptyList())
+                } else {
+                    Log.e("ExercisesViewModel", "API Error: ${response.code()}")
+                }
             } catch (e: Exception) {
                 Log.e("ExercisesViewModel", "Error fetching data", e)
             }
