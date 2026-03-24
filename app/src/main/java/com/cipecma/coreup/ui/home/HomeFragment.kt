@@ -8,8 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.EditText
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
@@ -40,6 +38,7 @@ class HomeFragment : Fragment() {
 
         val recyclerView = binding.recyclerviewHome
         val emptyTextView = binding.textNoPrograms
+        val loadingSpinner = binding.loadingSpinner
         
         val adapter = HomeAdapter(
             onItemClick = { program -> showProgramOptions(program) }
@@ -58,6 +57,10 @@ class HomeFragment : Fragment() {
             }
         }
 
+        homeViewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
+            loadingSpinner.visibility = if (isLoading) View.VISIBLE else View.GONE
+        }
+
         homeViewModel.error.observe(viewLifecycleOwner) { errorMessage ->
             errorMessage?.let {
                 Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
@@ -73,17 +76,32 @@ class HomeFragment : Fragment() {
     }
 
     private fun showProgramOptions(program: Program) {
-        val options = arrayOf("Voir les exercices", "Modifier le programme", "Supprimer")
-        AlertDialog.Builder(requireContext())
-            .setTitle(program.name)
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> openProgramDetails(program)
-                    1 -> showUpdateProgramDialog(program)
-                    2 -> showDeleteConfirmationDialog(program)
-                }
-            }
-            .show()
+        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_program_options, null)
+        val titleView = dialogView.findViewById<TextView>(R.id.dialog_title)
+        val optionView = dialogView.findViewById<TextView>(R.id.option_view)
+        val optionEdit = dialogView.findViewById<TextView>(R.id.option_edit)
+        val optionDelete = dialogView.findViewById<TextView>(R.id.option_delete)
+
+        titleView.text = program.name.uppercase()
+
+        val dialog = AlertDialog.Builder(requireContext(), R.style.ThemeOverlay_CoreUP_MaterialAlertDialog)
+            .setView(dialogView)
+            .create()
+
+        optionView.setOnClickListener {
+            dialog.dismiss()
+            openProgramDetails(program)
+        }
+        optionEdit.setOnClickListener {
+            dialog.dismiss()
+            showUpdateProgramDialog(program)
+        }
+        optionDelete.setOnClickListener {
+            dialog.dismiss()
+            showDeleteConfirmationDialog(program)
+        }
+
+        dialog.show()
     }
 
     private fun openProgramDetails(program: Program) {
@@ -96,85 +114,73 @@ class HomeFragment : Fragment() {
 
     private fun showAddProgramDialog() {
         val categories = homeViewModel.categories.value ?: emptyList()
-        val categoryNames = listOf("Sélectionner une catégorie") + categories.map { it.name }
+        val categoryNames = listOf("SÉLECTIONNER UNE CATÉGORIE") + categories.map { it.name.uppercase() }
 
-        val context = requireContext()
-        val builder = AlertDialog.Builder(context)
-        builder.setTitle("Nouveau Programme")
+        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_edit_program, null)
+        val titleView = dialogView.findViewById<TextView>(R.id.dialog_title)
+        val inputName = dialogView.findViewById<EditText>(R.id.edit_program_name)
+        val spinner = dialogView.findViewById<Spinner>(R.id.spinner_category)
 
-        val layout = LinearLayout(context)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.setPadding(60, 40, 60, 20)
-
-        val inputName = EditText(context)
-        inputName.hint = "Nom du programme"
-        layout.addView(inputName)
-
-        val spinner = Spinner(context)
-        val adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, categoryNames)
+        titleView.text = "NOUVEAU PROGRAMME"
+        
+        val adapter = ArrayAdapter(requireContext(), R.layout.spinner_item, categoryNames)
+        adapter.setDropDownViewResource(R.layout.spinner_item)
         spinner.adapter = adapter
-        layout.addView(spinner)
 
-        builder.setView(layout)
-
-        builder.setPositiveButton("Créer") { _, _ ->
-            val name = inputName.text.toString()
-            val selectedIndex = spinner.selectedItemPosition
-            val categoryId = if (selectedIndex > 0) categories[selectedIndex - 1].id else null
-            
-            if (name.isNotEmpty()) {
-                homeViewModel.createProgram(name, categoryId)
-            } else {
-                Toast.makeText(context, "Le nom est obligatoire", Toast.LENGTH_SHORT).show()
+        AlertDialog.Builder(requireContext(), R.style.ThemeOverlay_CoreUP_MaterialAlertDialog)
+            .setView(dialogView)
+            .setPositiveButton("Créer") { _, _ ->
+                val name = inputName.text.toString()
+                val selectedIndex = spinner.selectedItemPosition
+                val categoryId = if (selectedIndex > 0) categories[selectedIndex - 1].id else null
+                
+                if (name.isNotEmpty()) {
+                    homeViewModel.createProgram(name, categoryId)
+                } else {
+                    Toast.makeText(requireContext(), "Le nom est obligatoire", Toast.LENGTH_SHORT).show()
+                }
             }
-        }
-        builder.setNegativeButton("Annuler", null)
-        builder.show()
+            .setNegativeButton("Annuler", null)
+            .show()
     }
 
     private fun showUpdateProgramDialog(program: Program) {
         val categories = homeViewModel.categories.value ?: emptyList()
-        val categoryNames = listOf("Aucune catégorie") + categories.map { it.name }
+        val categoryNames = listOf("AUCUNE CATÉGORIE") + categories.map { it.name.uppercase() }
         
-        val context = requireContext()
-        val builder = AlertDialog.Builder(context)
-        builder.setTitle("Modifier le programme")
+        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_edit_program, null)
+        val titleView = dialogView.findViewById<TextView>(R.id.dialog_title)
+        val inputName = dialogView.findViewById<EditText>(R.id.edit_program_name)
+        val spinner = dialogView.findViewById<Spinner>(R.id.spinner_category)
 
-        val layout = LinearLayout(context)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.setPadding(60, 40, 60, 20)
-
-        val inputName = EditText(context)
-        inputName.setText(program.name)
-        layout.addView(inputName)
-
-        val spinner = Spinner(context)
-        val adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, categoryNames)
+        titleView.text = "MODIFIER LE PROGRAMME"
+        inputName.setText(program.name.uppercase())
+        
+        val adapter = ArrayAdapter(requireContext(), R.layout.spinner_item, categoryNames)
+        adapter.setDropDownViewResource(R.layout.spinner_item)
         spinner.adapter = adapter
         
         val currentCatIndex = categories.indexOfFirst { it.id == program.categoryId }
         spinner.setSelection(if (currentCatIndex != -1) currentCatIndex + 1 else 0)
-        
-        layout.addView(spinner)
 
-        builder.setView(layout)
-
-        builder.setPositiveButton("Enregistrer") { _, _ ->
-            val name = inputName.text.toString()
-            val selectedIndex = spinner.selectedItemPosition
-            val categoryId = if (selectedIndex > 0) categories[selectedIndex - 1].id else null
-            
-            if (name.isNotEmpty()) {
-                homeViewModel.updateProgram(program.id, name, categoryId)
+        AlertDialog.Builder(requireContext(), R.style.ThemeOverlay_CoreUP_MaterialAlertDialog)
+            .setView(dialogView)
+            .setPositiveButton("Enregistrer") { _, _ ->
+                val name = inputName.text.toString()
+                val selectedIndex = spinner.selectedItemPosition
+                val categoryId = if (selectedIndex > 0) categories[selectedIndex - 1].id else null
+                
+                if (name.isNotEmpty()) {
+                    homeViewModel.updateProgram(program.id, name, categoryId)
+                }
             }
-        }
-        builder.setNegativeButton("Annuler", null)
-        builder.show()
+            .setNegativeButton("Annuler", null)
+            .show()
     }
 
     private fun showDeleteConfirmationDialog(program: Program) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Supprimer")
+        AlertDialog.Builder(requireContext(), R.style.ThemeOverlay_CoreUP_MaterialAlertDialog)
+            .setTitle("SUPPRIMER")
             .setMessage("Voulez-vous vraiment supprimer '${program.name}' ?")
             .setPositiveButton("Supprimer") { _, _ ->
                 homeViewModel.deleteProgram(program.id)
@@ -212,7 +218,7 @@ class HomeFragment : Fragment() {
 
     class HomeViewHolder(binding: ItemHomeBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        val imageView: ImageView = binding.imageViewItemHome
+        val imageView: android.widget.ImageView = binding.imageViewItemHome
         val textView: TextView = binding.textViewItemHome
         val categoryView: TextView = binding.textViewItemHomeCategory
     }

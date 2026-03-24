@@ -19,6 +19,9 @@ class HomeViewModel : ViewModel() {
     private val _categories = MutableLiveData<List<Category>>()
     val categories: LiveData<List<Category>> = _categories
 
+    private val _isLoading = MutableLiveData<Boolean>()
+    val isLoading: LiveData<Boolean> = _isLoading
+
     private val _error = MutableLiveData<String?>()
     val error: LiveData<String?> = _error
 
@@ -28,6 +31,7 @@ class HomeViewModel : ViewModel() {
     }
 
     fun fetchPrograms() {
+        _isLoading.value = true
         viewModelScope.launch {
             try {
                 val response = RetrofitClient.api.getPrograms()
@@ -35,6 +39,8 @@ class HomeViewModel : ViewModel() {
             } catch (e: Exception) {
                 Log.e("HomeViewModel", "Error fetching programs", e)
                 _error.value = "Erreur lors de la récupération des programmes"
+            } finally {
+                _isLoading.value = false
             }
         }
     }
@@ -51,6 +57,7 @@ class HomeViewModel : ViewModel() {
     }
 
     fun createProgram(name: String, categoryId: Int?) {
+        _isLoading.value = true
         viewModelScope.launch {
             try {
                 RetrofitClient.api.createProgram(ProgramRequest(name, categoryId))
@@ -58,11 +65,13 @@ class HomeViewModel : ViewModel() {
             } catch (e: Exception) {
                 Log.e("HomeViewModel", "Error creating program", e)
                 _error.value = "Erreur lors de la création du programme"
+                _isLoading.value = false
             }
         }
     }
 
     fun updateProgram(id: Int, name: String, categoryId: Int?) {
+        _isLoading.value = true
         viewModelScope.launch {
             try {
                 RetrofitClient.api.updateProgram(id, ProgramRequest(name, categoryId))
@@ -70,11 +79,13 @@ class HomeViewModel : ViewModel() {
             } catch (e: Exception) {
                 Log.e("HomeViewModel", "Error updating program", e)
                 _error.value = "Erreur lors de la modification du programme"
+                _isLoading.value = false
             }
         }
     }
 
     fun deleteProgram(id: Int) {
+        _isLoading.value = true
         viewModelScope.launch {
             try {
                 RetrofitClient.api.deleteProgram(id)
@@ -82,6 +93,7 @@ class HomeViewModel : ViewModel() {
             } catch (e: Exception) {
                 Log.e("HomeViewModel", "Error deleting program", e)
                 _error.value = "Erreur lors de la suppression du programme"
+                _isLoading.value = false
             }
         }
     }

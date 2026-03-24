@@ -1,65 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="24dp"
+    android:background="@color/spacex_black"
     android:gravity="center"
-    android:background="@color/spacex_black">
+    android:orientation="vertical"
+    android:padding="32dp">
 
     <ImageView
         android:id="@+id/logoImage"
         android:layout_width="120dp"
         android:layout_height="120dp"
         android:layout_marginBottom="16dp"
-        android:contentDescription="Logo CoreUP" />
+        android:contentDescription="Logo" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:letterSpacing="0.3"
         android:text="COREUP"
         android:textColor="@color/spacex_white"
-        android:textSize="40sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="48dp"
-        android:letterSpacing="0.2"/>
+        android:textSize="32sp"
+        android:textStyle="bold" />
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="64dp"
+        android:background="@color/spacex_white" />
 
     <EditText
         android:id="@+id/emailInput"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_glass_card"
         android:hint="EMAIL"
-        android:textColor="@color/spacex_white"
-        android:textColorHint="@color/spacex_gray"
         android:inputType="textEmailAddress"
-        android:backgroundTint="@color/spacex_white"/>
+        android:letterSpacing="0.1"
+        android:paddingHorizontal="16dp"
+        android:textColor="@color/spacex_white"
+        android:textColorHint="@color/spacex_white_30"
+        android:textSize="14sp" />
 
     <EditText
         android:id="@+id/passwordInput"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_height="56dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_glass_card"
         android:hint="PASSWORD"
-        android:textColor="@color/spacex_white"
-        android:textColorHint="@color/spacex_gray"
         android:inputType="textPassword"
-        android:backgroundTint="@color/spacex_white"/>
+        android:letterSpacing="0.1"
+        android:paddingHorizontal="16dp"
+        android:textColor="@color/spacex_white"
+        android:textColorHint="@color/spacex_white_30"
+        android:textSize="14sp" />
 
     <CheckBox
         android:id="@+id/rememberMeCheckBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="SE SOUVENIR DE MOI"
-        android:textColor="@color/spacex_white"
-        android:buttonTint="@color/spacex_white"/>
+        android:buttonTint="@color/spacex_white"
+        android:letterSpacing="0.05"
+        android:text="REMEMBER ME"
+        android:textAllCaps="true"
+        android:textColor="@color/spacex_white_60"
+        android:textSize="12sp" />
 
     <Button
         android:id="@+id/loginButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="CONNEXION"
+        android:layout_height="56dp"
+        android:layout_marginTop="32dp"
         android:backgroundTint="@color/spacex_white"
+        android:letterSpacing="0.2"
+        android:text="LOGIN"
         android:textColor="@color/spacex_black"
-        android:layout_marginTop="24dp"
-        android:textStyle="bold"/>
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
 </LinearLayout>

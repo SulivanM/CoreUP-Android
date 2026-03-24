@@ -1,39 +1,56 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.CoreUP" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/spacex_black</item>
-        <item name="colorPrimaryVariant">@color/spacex_black</item>
         <item name="colorOnPrimary">@color/spacex_white</item>
         <item name="colorSecondary">@color/spacex_white</item>
-        <item name="colorSecondaryVariant">@color/spacex_black</item>
         <item name="colorOnSecondary">@color/spacex_black</item>
-        <item name="android:statusBarColor">@color/spacex_black</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowBackground">@color/spacex_black</item>
         <item name="colorSurface">@color/spacex_black</item>
         <item name="colorOnSurface">@color/spacex_white</item>
         <item name="android:textColorPrimary">@color/spacex_white</item>
-        <item name="android:editTextColor">@color/spacex_white</item>
-
-        <item name="navigationViewStyle">@style/Widget.CoreUP.NavigationView</item>
-
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.CoreUP.MaterialAlertDialog</item>
+        <item name="navigationViewStyle">@style/Widget.CoreUP.NavigationView</item>
+        <item name="android:spinnerStyle">@style/Widget.CoreUP.Spinner</item>
+        <item name="android:spinnerDropDownItemStyle">@style/Widget.CoreUP.DropDownItem</item>
+        <item name="bottomNavigationStyle">@style/Widget.CoreUP.BottomNavigationView</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+
+    <style name="Widget.CoreUP.BottomNavigationView" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="itemIconSize">24dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:layout_gravity">center</item>
+    </style>
+
+    <style name="Widget.CoreUP.Spinner" parent="Widget.AppCompat.Spinner">
+        <item name="android:popupBackground">@color/spacex_dark_gray</item>
+    </style>
+
+    <style name="Widget.CoreUP.DropDownItem" parent="Widget.AppCompat.DropDownItem.Spinner">
+        <item name="android:textColor">@color/spacex_white</item>
+        <item name="android:background">@color/spacex_dark_gray</item>
     </style>
 
     <style name="ThemeOverlay.CoreUP.MaterialAlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
-        <item name="backgroundColor">#121212</item>
-        <item name="colorSurface">#121212</item>
+        <item name="android:windowBackground">@drawable/bg_glass_dialog</item>
+        <item name="colorSurface">@color/spacex_black</item>
         <item name="colorOnSurface">@color/spacex_white</item>
         <item name="colorPrimary">@color/spacex_white</item>
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.CoreUP.Dialog.Rounded</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.CoreUP.Button.TextButton.Dialog</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.CoreUP.Button.TextButton.Dialog</item>
+        <item name="android:textColorPrimary">@color/spacex_white</item>
+        <item name="android:textColorSecondary">@color/spacex_white_60</item>
     </style>
 
     <style name="Widget.CoreUP.Button.TextButton.Dialog" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
         <item name="android:textColor">@color/spacex_white</item>
-    </style>
-
-    <style name="ShapeAppearanceOverlay.CoreUP.Dialog.Rounded" parent="">
-        <item name="cornerSize">28dp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Widget.CoreUP.NavigationView" parent="Widget.MaterialComponents.NavigationView">
@@ -47,9 +64,9 @@
     <style name="Theme.CoreUP.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
     </style>
 
     <style name="Theme.CoreUP.AppBarOverlay" parent="ThemeOverlay.MaterialComponents.Dark.ActionBar" />
-
     <style name="Theme.CoreUP.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 </resources>

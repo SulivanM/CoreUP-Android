@@ -1,64 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/spacex_black"
-    android:padding="16dp">
+    android:background="@color/spacex_black">
+
+    <ImageButton
+        android:id="@+id/btn_back"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@android:drawable/ic_menu_revert"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/spacex_white" />
 
     <TextView
         android:id="@+id/text_detail_title"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="24dp"
+        android:letterSpacing="0.1"
+        android:textAllCaps="true"
         android:textColor="@color/spacex_white"
-        android:textSize="28sp"
+        android:textSize="24sp"
         android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:text="Nom du Programme" />
+        app:layout_constraintTop_toBottomOf="@id/btn_back"
+        tools:text="PROGRAM NAME" />
 
     <TextView
         android:id="@+id/text_detail_category"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:textColor="@color/spacex_white"
-        android:alpha="0.7"
-        android:textSize="18sp"
-        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="4dp"
+        android:letterSpacing="0.05"
+        android:textColor="@color/spacex_white_60"
+        android:textSize="12sp"
+        app:layout_constraintEnd_toEndOf="@id/text_detail_title"
+        app:layout_constraintStart_toStartOf="@id/text_detail_title"
         app:layout_constraintTop_toBottomOf="@id/text_detail_title"
-        tools:text="Catégorie" />
+        tools:text="CATEGORY" />
+
+    <View
+        android:id="@+id/divider"
+        android:layout_width="40dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="24dp"
+        android:background="@color/spacex_white"
+        app:layout_constraintStart_toStartOf="@id/text_detail_title"
+        app:layout_constraintTop_toBottomOf="@id/text_detail_category" />
 
     <TextView
         android:id="@+id/text_exercises_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="EXERCICES"
+        android:layout_marginTop="32dp"
+        android:letterSpacing="0.2"
+        android:text="EXERCISES"
         android:textColor="@color/spacex_white"
-        android:textSize="16sp"
+        android:textSize="14sp"
         android:textStyle="bold"
-        android:letterSpacing="0.1"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/text_detail_category" />
+        app:layout_constraintStart_toStartOf="@id/text_detail_title"
+        app:layout_constraintTop_toBottomOf="@id/divider" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_program_exercises"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="16dp"
+        android:clipToPadding="false"
+        android:paddingBottom="100dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@id/text_exercises_label"
-        tools:listitem="@layout/item_home" />
+        tools:listitem="@layout/item_exercise" />
+
+    <ProgressBar
+        android:id="@+id/loading_spinner"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:indeterminateTint="@color/spacex_white"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_add_exercise_to_program"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_margin="16dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="24dp"
+        android:backgroundTint="@color/spacex_white"
         android:src="@android:drawable/ic_input_add"
-        app:backgroundTint="@color/spacex_white"
-        app:tint="@color/spacex_black"
+        app:elevation="4dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:tint="@color/spacex_black" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

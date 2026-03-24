@@ -30,7 +30,7 @@ object AlertUtils {
         text.text = message
         
         val iconRes = if (isError) R.drawable.ic_camera_black_24dp else R.drawable.ic_fitness
-        val color = if (isError) "#F44336".toColorInt() else "#4CAF50".toColorInt()
+        val color = if (isError) "#F44336".toColorInt() else "#00FF88".toColorInt()
         
         val drawable = AppCompatResources.getDrawable(context, iconRes)
         drawable?.setTint(color)
@@ -83,13 +83,13 @@ object AlertUtils {
         context: Context,
         title: String,
         message: String,
-        positiveButtonText: String = "Oui",
-        negativeButtonText: String = "Annuler",
+        positiveButtonText: String = "OUI",
+        negativeButtonText: String = "ANNULER",
         isDestructive: Boolean = false,
         onConfirm: () -> Unit
     ) {
-        val builder = MaterialAlertDialogBuilder(context)
-            .setTitle(title)
+        val builder = MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_CoreUP_MaterialAlertDialog)
+            .setTitle(title.uppercase())
             .setMessage(message)
             .setPositiveButton(positiveButtonText) { _, _ -> onConfirm() }
             .setNegativeButton(negativeButtonText, null)
