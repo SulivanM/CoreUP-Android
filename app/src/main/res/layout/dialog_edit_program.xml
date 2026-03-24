@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:background="@color/spacex_black">
+
+    <TextView
+        android:id="@+id/dialog_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="PROGRAMME"
+        android:textColor="@color/spacex_white"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.1"
+        android:layout_marginBottom="24dp"/>
+
+    <EditText
+        android:id="@+id/edit_program_name"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_glass_card"
+        android:hint="NOM DU PROGRAMME"
+        android:paddingHorizontal="16dp"
+        android:textColor="@color/spacex_white"
+        android:textColorHint="@color/spacex_white_30"
+        android:textSize="14sp"
+        android:letterSpacing="0.05"
+        android:inputType="textCapWords" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="CATÉGORIE"
+        android:textColor="@color/spacex_white_60"
+        android:textSize="10sp"
+        android:letterSpacing="0.1"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="8dp"/>
+
+    <Spinner
+        android:id="@+id/spinner_category"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_glass_card"
+        android:paddingHorizontal="16dp" />
+
+</LinearLayout>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/spacex_black"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/dialog_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:letterSpacing="0.1"
+        android:text="OPTIONS DU PROGRAMME"
+        android:textColor="@color/spacex_white"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/option_view"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_glass_card"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="VOIR LES EXERCICES"
+        android:textColor="@color/spacex_white"
+        android:textSize="14sp"
+        android:letterSpacing="0.1"
+        android:foreground="?attr/selectableItemBackground" />
+
+    <TextView
+        android:id="@+id/option_edit"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_glass_card"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="MODIFIER LE PROGRAMME"
+        android:textColor="@color/spacex_white"
+        android:textSize="14sp"
+        android:letterSpacing="0.1"
+        android:foreground="?attr/selectableItemBackground" />
+
+    <TextView
+        android:id="@+id/option_delete"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_glass_card"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="SUPPRIMER"
+        android:textColor="@color/error_red"
+        android:textSize="14sp"
+        android:letterSpacing="0.1"
+        android:foreground="?attr/selectableItemBackground" />
+
+</LinearLayout>
