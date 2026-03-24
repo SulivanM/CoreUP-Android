@@ -1,5 +1,6 @@
 package com.cipecma.coreup.ui.home
 
+import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
@@ -112,6 +113,7 @@ class HomeFragment : Fragment() {
         startActivity(intent)
     }
 
+    @SuppressLint("SetTextI18n")
     private fun showAddProgramDialog() {
         val categories = homeViewModel.categories.value ?: emptyList()
         val categoryNames = listOf("SÉLECTIONNER UNE CATÉGORIE") + categories.map { it.name.uppercase() }
@@ -144,6 +146,7 @@ class HomeFragment : Fragment() {
             .show()
     }
 
+    @SuppressLint("SetTextI18n")
     private fun showUpdateProgramDialog(program: Program) {
         val categories = homeViewModel.categories.value ?: emptyList()
         val categoryNames = listOf("AUCUNE CATÉGORIE") + categories.map { it.name.uppercase() }

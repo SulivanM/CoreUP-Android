@@ -6,7 +6,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
-    private const val BASE_URL = "http://slam.cipecma.net/2426/smichel/coreup/api/"
+    private const val BASE_URL = "https://slam.cipecma.net/2426/smichel/coreup/api/"
     private val authenticatedClient : OkHttpClient
         get() = OkHttpClient.Builder()
             .addInterceptor { chain ->

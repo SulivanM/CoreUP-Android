@@ -36,6 +36,12 @@
             android:label="Détails du Programme"
             android:theme="@style/Theme.CoreUP.NoActionBar">
         </activity>
+        <activity
+            android:name=".ui.exercises.ExerciseDetailActivity"
+            android:exported="false"
+            android:label="Détails de l'Exercice"
+            android:theme="@style/Theme.CoreUP.NoActionBar">
+        </activity>
     </application>
 
 </manifest>

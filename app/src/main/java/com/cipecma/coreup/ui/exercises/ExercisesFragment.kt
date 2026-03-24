@@ -1,6 +1,7 @@
 package com.cipecma.coreup.ui.exercises
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -38,7 +39,13 @@ class ExercisesFragment : Fragment() {
         val emptyTextView = binding.textNoPrograms
         emptyTextView.text = "Aucun exercice disponible x)"
 
-        val adapter = ExercisesAdapter()
+        val adapter = ExercisesAdapter { exercise ->
+            val intent = Intent(requireContext(), ExerciseDetailActivity::class.java).apply {
+                putExtra("EXERCISE_ID", exercise.id)
+                putExtra("EXERCISE_NAME", exercise.name)
+            }
+            startActivity(intent)
+        }
         binding.recyclerviewHome.layoutManager = LinearLayoutManager(context)
         binding.recyclerviewHome.adapter = adapter
 
@@ -63,7 +70,7 @@ class ExercisesFragment : Fragment() {
         _binding = null
     }
 
-    class ExercisesAdapter :
+    class ExercisesAdapter(private val onClick: (Exercise) -> Unit) :
         ListAdapter<Exercise, ExercisesViewHolder>(object : DiffUtil.ItemCallback<Exercise>() {
             override fun areItemsTheSame(oldItem: Exercise, newItem: Exercise): Boolean =
                 oldItem.id == newItem.id
@@ -74,29 +81,35 @@ class ExercisesFragment : Fragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ExercisesViewHolder {
             val binding = ItemExerciseBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            return ExercisesViewHolder(binding)
+            return ExercisesViewHolder(binding, onClick)
         }
 
         @SuppressLint("SetTextI18n")
         override fun onBindViewHolder(holder: ExercisesViewHolder, position: Int) {
             val exercise = getItem(position)
-            holder.nameView.text = exercise.name
-            holder.descriptionView.text = exercise.description ?: ""
+            holder.bind(exercise)
+        }
+    }
+
+    class ExercisesViewHolder(
+        private val binding: ItemExerciseBinding,
+        private val onClick: (Exercise) -> Unit
+    ) : RecyclerView.ViewHolder(binding.root) {
+        
+        @SuppressLint("SetTextI18n")
+        fun bind(exercise: Exercise) {
+            binding.textViewExerciseName.text = exercise.name
+            binding.textViewExerciseDescription.text = exercise.description ?: ""
             
             val details = if (exercise.timeSeries != null) {
                 "${exercise.seriesCount} séries x ${exercise.timeSeries} | Repos: ${exercise.restTime}s"
             } else {
                 "${exercise.seriesCount} séries x ${exercise.reps} reps | Repos: ${exercise.restTime}s"
             }
-            holder.detailsView.text = details
-            holder.imageView.setImageResource(R.drawable.ic_fitness)
+            binding.textViewExerciseDetails.text = details
+            binding.imageViewItemExercise.setImageResource(R.drawable.ic_fitness)
+            
+            binding.root.setOnClickListener { onClick(exercise) }
         }
-    }
-
-    class ExercisesViewHolder(binding: ItemExerciseBinding) : RecyclerView.ViewHolder(binding.root) {
-        val nameView: TextView = binding.textViewExerciseName
-        val descriptionView: TextView = binding.textViewExerciseDescription
-        val detailsView: TextView = binding.textViewExerciseDetails
-        val imageView: ImageView = binding.imageViewItemExercise
     }
 }

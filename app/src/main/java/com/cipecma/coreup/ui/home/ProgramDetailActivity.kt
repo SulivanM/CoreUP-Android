@@ -5,24 +5,26 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
+import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.cipecma.coreup.R
 import com.cipecma.coreup.databinding.ActivityProgramDetailBinding
+import com.cipecma.coreup.databinding.DialogAddExerciseToProgramBinding
 import com.cipecma.coreup.databinding.ItemExerciseBinding
 import com.cipecma.coreup.network.Exercise
-import com.cipecma.coreup.network.RetrofitClient
-import kotlinx.coroutines.launch
+import com.cipecma.coreup.util.AlertUtils
 
 class ProgramDetailActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityProgramDetailBinding
+    private val viewModel: ProgramDetailViewModel by viewModels()
     private var programId: Int = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +37,6 @@ class ProgramDetailActivity : AppCompatActivity() {
 
         binding.textDetailTitle.text = programName.uppercase()
 
-        // Setup Back Button
         binding.btnBack.setOnClickListener {
             finish()
         }
@@ -43,30 +44,75 @@ class ProgramDetailActivity : AppCompatActivity() {
         val adapter = ExerciseAdapter()
         binding.recyclerProgramExercises.adapter = adapter
 
-        fetchProgramDetails()
+        setupObservers()
+
+        viewModel.fetchProgramDetails(programId)
 
         binding.fabAddExerciseToProgram.setOnClickListener {
-            Toast.makeText(this, "Fonctionnalité d'ajout d'exercice à venir", Toast.LENGTH_SHORT).show()
+            showAddExerciseDialog()
         }
     }
 
-    private fun fetchProgramDetails() {
-        binding.loadingSpinner.visibility = View.VISIBLE
-        lifecycleScope.launch {
-            try {
-                val program = RetrofitClient.api.getProgram(programId)
-                binding.textDetailTitle.text = program.name.uppercase()
-                binding.textDetailCategory.text = (program.categoryName ?: "SANS CATÉGORIE").uppercase()
-                
-                program.exercises?.let {
-                    (binding.recyclerProgramExercises.adapter as ExerciseAdapter).submitList(it)
-                }
-            } catch (e: Exception) {
-                Toast.makeText(this@ProgramDetailActivity, "Erreur lors du chargement des détails", Toast.LENGTH_SHORT).show()
-            } finally {
-                binding.loadingSpinner.visibility = View.GONE
+    private fun setupObservers() {
+        viewModel.program.observe(this) { program ->
+            binding.textDetailTitle.text = program.name.uppercase()
+            binding.textDetailCategory.text = (program.categoryName ?: "SANS CATÉGORIE").uppercase()
+            val exercises = program.exercises ?: emptyList()
+            (binding.recyclerProgramExercises.adapter as ExerciseAdapter).submitList(ArrayList(exercises))
+        }
+
+        viewModel.isLoading.observe(this) { isLoading ->
+            binding.loadingSpinner.visibility = if (isLoading) View.VISIBLE else View.GONE
+        }
+
+        viewModel.error.observe(this) { error ->
+            error?.let {
+                AlertUtils.showError(this, it)
+                viewModel.clearError()
             }
         }
+
+        viewModel.exerciseAdded.observe(this) { added ->
+            if (added) {
+                AlertUtils.showSuccess(this, "Exercice ajouté au programme")
+                viewModel.resetExerciseAdded()
+            }
+        }
+    }
+
+    private fun showAddExerciseDialog() {
+        val dialogBinding = DialogAddExerciseToProgramBinding.inflate(layoutInflater)
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogBinding.root)
+            .create()
+
+        viewModel.exercises.observe(this) { exercises ->
+            val exerciseNames = exercises.map { it.name.uppercase() }
+            val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, exerciseNames)
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            dialogBinding.spinnerExercises.adapter = adapter
+        }
+
+        viewModel.fetchAllExercises()
+
+        dialogBinding.btnConfirmAdd.setOnClickListener {
+            val selectedPosition = dialogBinding.spinnerExercises.selectedItemPosition
+            val exercises = viewModel.exercises.value
+            
+            if (exercises != null && selectedPosition != -1) {
+                val exerciseId = exercises[selectedPosition].id
+                val series = dialogBinding.editSeries.text.toString().toIntOrNull()
+                val reps = dialogBinding.editReps.text.toString().toIntOrNull()
+                val weight = dialogBinding.editWeight.text.toString().toDoubleOrNull()
+
+                viewModel.addExerciseToProgram(programId, exerciseId, reps, weight, series)
+                dialog.dismiss()
+            } else {
+                AlertUtils.showError(this, "Veuillez sélectionner un exercice")
+            }
+        }
+
+        dialog.show()
     }
 
     class ExerciseAdapter : ListAdapter<Exercise, ExerciseViewHolder>(object : DiffUtil.ItemCallback<Exercise>() {

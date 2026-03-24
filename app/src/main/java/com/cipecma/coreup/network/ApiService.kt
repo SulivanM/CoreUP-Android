@@ -54,6 +54,37 @@ data class Exercise(
     @SerializedName("muscle_name") val muscleName: String?
 )
 
+data class ProgramExercise(
+    val id: Int,
+    @SerializedName("id_program") val programId: Int,
+    @SerializedName("id_exercice") val exerciseId: Int,
+    @SerializedName("exercice_name") val exerciseName: String?,
+    val reps: Int?,
+    val weight: Double?,
+    @SerializedName("nber_series") val seriesCount: Int?
+)
+
+data class ProgramExerciseRequest(
+    @SerializedName("id_exercice") val exerciseId: Int,
+    val reps: Int? = null,
+    val weight: Double? = null,
+    @SerializedName("nber_series") val seriesCount: Int? = null
+)
+
+data class ExerciseComment(
+    val id: Int,
+    @SerializedName("id_exercice") val exerciseId: Int,
+    @SerializedName("id_user") val userId: Int,
+    @SerializedName("user_name") val userName: String?,
+    val content: String,
+    @SerializedName("created_at") val createdAt: String?,
+    @SerializedName("is_visible") val isVisible: Int
+)
+
+data class ExerciseCommentRequest(
+    val content: String
+)
+
 data class Series(
     val id: Int,
     @SerializedName("id_program") val programId: Int,
@@ -76,6 +107,7 @@ interface ApiService {
     @GET("auth/login/info")
     suspend fun getUserInfo(): UserInfoResponse
 
+    // Programs
     @GET("programs")
     suspend fun getPrograms(): List<Program>
 
@@ -91,11 +123,45 @@ interface ApiService {
     @DELETE("programs/{id}")
     suspend fun deleteProgram(@Path("id") id: Int): retrofit2.Response<Unit>
 
+    // Program Exercises (Workouts)
+    @GET("programs/{id}/exercices")
+    suspend fun getProgramExercises(@Path("id") programId: Int): List<ProgramExercise>
+
+    @POST("programs/{id}/exercices")
+    suspend fun addExerciseToProgram(
+        @Path("id") programId: Int,
+        @Body request: ProgramExerciseRequest
+    ): ProgramExercise
+
+    @PUT("programs/{id}/exercices/{workoutId}")
+    suspend fun updateProgramExercise(
+        @Path("id") programId: Int,
+        @Path("workoutId") workoutId: Int,
+        @Body request: ProgramExerciseRequest
+    ): ProgramExercise
+
+    @DELETE("programs/{id}/exercices/{workoutId}")
+    suspend fun deleteProgramExercise(
+        @Path("id") programId: Int,
+        @Path("workoutId") workoutId: Int
+    ): retrofit2.Response<Unit>
+
+    // Exercises
     @GET("exercice")
     suspend fun getExercises(): List<Exercise>
 
     @GET("exercice/{id}")
     suspend fun getExercise(@Path("id") id: Int): Exercise
+
+    // Exercise Comments
+    @GET("exercice/{id}/comments")
+    suspend fun getExerciseComments(@Path("id") exerciseId: Int): List<ExerciseComment>
+
+    @POST("exercice/{id}/comments")
+    suspend fun addExerciseComment(
+        @Path("id") exerciseId: Int,
+        @Body request: ExerciseCommentRequest
+    ): retrofit2.Response<Unit>
 
     @GET("categories")
     suspend fun getCategories(): List<Category>

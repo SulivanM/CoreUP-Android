@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
@@ -17,6 +16,7 @@ import com.cipecma.coreup.databinding.ItemCommentBinding
 import com.cipecma.coreup.network.ExerciseComment
 import com.cipecma.coreup.network.ExerciseCommentRequest
 import com.cipecma.coreup.network.RetrofitClient
+import com.cipecma.coreup.util.AlertUtils
 import kotlinx.coroutines.launch
 
 class ExerciseDetailActivity : AppCompatActivity() {
@@ -47,6 +47,8 @@ class ExerciseDetailActivity : AppCompatActivity() {
             val content = binding.editComment.text.toString().trim()
             if (content.isNotEmpty()) {
                 sendComment(content)
+            } else {
+                AlertUtils.showError(this, "Veuillez écrire un commentaire.")
             }
         }
     }
@@ -65,7 +67,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
                 binding.textExerciseMuscle.text = (exercise.muscleName ?: "Inconnu").uppercase()
                 binding.textExerciseCategory.text = (exercise.categoryName ?: "Inconnu").uppercase()
             } catch (e: Exception) {
-                Toast.makeText(this@ExerciseDetailActivity, "Erreur chargement détails", Toast.LENGTH_SHORT).show()
+                AlertUtils.showError(this@ExerciseDetailActivity, "Erreur chargement détails")
             }
         }
     }
@@ -75,7 +77,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val comments = RetrofitClient.api.getExerciseComments(exerciseId)
-                commentAdapter.submitList(comments)
+                commentAdapter.submitList(ArrayList(comments))
                 
                 if (comments.isEmpty()) {
                     binding.textNoComments.visibility = View.VISIBLE
@@ -85,7 +87,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
                     binding.recyclerComments.visibility = View.VISIBLE
                 }
             } catch (e: Exception) {
-                // Ignore or show error
+                // Ignore
             } finally {
                 binding.loadingComments.visibility = View.GONE
             }
@@ -98,13 +100,13 @@ class ExerciseDetailActivity : AppCompatActivity() {
                 val response = RetrofitClient.api.addExerciseComment(exerciseId, ExerciseCommentRequest(content))
                 if (response.isSuccessful) {
                     binding.editComment.text.clear()
+                    AlertUtils.showSuccess(this@ExerciseDetailActivity, "Commentaire ajouté")
                     fetchComments()
-                    Toast.makeText(this@ExerciseDetailActivity, "Commentaire ajouté", Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(this@ExerciseDetailActivity, "Erreur lors de l'envoi", Toast.LENGTH_SHORT).show()
+                    AlertUtils.showError(this@ExerciseDetailActivity, "Erreur lors de l'envoi")
                 }
             } catch (e: Exception) {
-                Toast.makeText(this@ExerciseDetailActivity, "Erreur réseau", Toast.LENGTH_SHORT).show()
+                AlertUtils.showError(this@ExerciseDetailActivity, "Erreur réseau")
             }
         }
     }
