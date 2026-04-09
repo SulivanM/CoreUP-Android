@@ -34,13 +34,21 @@ class ExercisesFragment : Fragment() {
         binding.textHomeTitle.text = getString(R.string.menu_exercices)
         binding.textNoPrograms.text = "Aucun exercice disponible"
 
-        val adapter = ExercisesAdapter { exercise ->
-            val intent = Intent(requireContext(), ExerciseDetailActivity::class.java).apply {
-                putExtra("EXERCISE_ID", exercise.id)
-                putExtra("EXERCISE_NAME", exercise.name)
+        val adapter = ExercisesAdapter(
+            onClick = { exercise ->
+                val intent = Intent(requireContext(), ExerciseDetailActivity::class.java).apply {
+                    putExtra("EXERCISE_ID", exercise.id)
+                    putExtra("EXERCISE_NAME", exercise.name)
+                }
+                startActivity(intent)
+            },
+            onEditClick = { exercise ->
+                // TODO: Implémenter la modification de l'exercice global si nécessaire
+            },
+            onDeleteClick = { exercise ->
+                // TODO: Implémenter la suppression de l'exercice global si nécessaire
             }
-            startActivity(intent)
-        }
+        )
 
         binding.recyclerviewHome.apply {
             layoutManager = LinearLayoutManager(context)
@@ -68,7 +76,11 @@ class ExercisesFragment : Fragment() {
         _binding = null
     }
 
-    class ExercisesAdapter(private val onClick: (Exercise) -> Unit) : ListAdapter<Exercise, ExercisesViewHolder>(DiffCallback) {
+    class ExercisesAdapter(
+        private val onClick: (Exercise) -> Unit,
+        private val onEditClick: (Exercise) -> Unit,
+        private val onDeleteClick: (Exercise) -> Unit
+    ) : ListAdapter<Exercise, ExercisesViewHolder>(DiffCallback) {
         
         object DiffCallback : DiffUtil.ItemCallback<Exercise>() {
             override fun areItemsTheSame(oldItem: Exercise, newItem: Exercise): Boolean = oldItem.id == newItem.id
@@ -77,7 +89,7 @@ class ExercisesFragment : Fragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ExercisesViewHolder {
             val binding = ItemExerciseBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            return ExercisesViewHolder(binding, onClick)
+            return ExercisesViewHolder(binding, onClick, onEditClick, onDeleteClick)
         }
 
         override fun onBindViewHolder(holder: ExercisesViewHolder, position: Int) {
@@ -87,7 +99,9 @@ class ExercisesFragment : Fragment() {
 
     class ExercisesViewHolder(
         private val binding: ItemExerciseBinding,
-        private val onClick: (Exercise) -> Unit
+        private val onClick: (Exercise) -> Unit,
+        private val onEditClick: (Exercise) -> Unit,
+        private val onDeleteClick: (Exercise) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         
         @SuppressLint("SetTextI18n")
@@ -103,7 +117,10 @@ class ExercisesFragment : Fragment() {
                 }
                 textViewExerciseDetails.text = details
                 imageViewItemExercise.setImageResource(R.drawable.ic_fitness)
+                
                 root.setOnClickListener { onClick(exercise) }
+                btnEditExercise.setOnClickListener { onEditClick(exercise) }
+                btnDeleteExercise.setOnClickListener { onDeleteClick(exercise) }
             }
         }
     }

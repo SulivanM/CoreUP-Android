@@ -17,6 +17,7 @@ import com.cipecma.coreup.R
 import com.cipecma.coreup.databinding.FragmentHomeBinding
 import com.cipecma.coreup.databinding.ItemHomeBinding
 import com.cipecma.coreup.network.Program
+import com.cipecma.coreup.util.AlertUtils
 
 class HomeFragment : Fragment() {
 
@@ -32,7 +33,11 @@ class HomeFragment : Fragment() {
         homeViewModel = ViewModelProvider(this)[HomeViewModel::class.java]
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
 
-        val adapter = HomeAdapter { program -> showProgramOptions(program) }
+        val adapter = HomeAdapter(
+            onItemClick = { program -> openProgramDetails(program) },
+            onEditClick = { program -> showUpdateProgramDialog(program) },
+            onDeleteClick = { program -> showDeleteConfirmationDialog(program) }
+        )
         binding.recyclerviewHome.adapter = adapter
         
         homeViewModel.programs.observe(viewLifecycleOwner) { programs ->
@@ -52,7 +57,7 @@ class HomeFragment : Fragment() {
 
         homeViewModel.error.observe(viewLifecycleOwner) { errorMessage ->
             errorMessage?.let {
-                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                AlertUtils.showError(requireContext(), it)
                 homeViewModel.clearError()
             }
         }
@@ -71,9 +76,13 @@ class HomeFragment : Fragment() {
 
         titleView.text = program.name.uppercase()
 
-        val dialog = AlertDialog.Builder(requireContext(), R.style.ThemeOverlay_CoreUP_MaterialAlertDialog)
-            .setView(dialogView)
-            .create()
+        val dialog = AlertUtils.showCustomDialog(
+            context = requireContext(),
+            view = dialogView,
+            title = program.name,
+            positiveButtonText = null,
+            negativeButtonText = null
+        )
 
         optionView.setOnClickListener {
             dialog.dismiss()
@@ -87,8 +96,6 @@ class HomeFragment : Fragment() {
             dialog.dismiss()
             showDeleteConfirmationDialog(program)
         }
-
-        dialog.show()
     }
 
     private fun openProgramDetails(program: Program) {
@@ -101,81 +108,115 @@ class HomeFragment : Fragment() {
 
     @SuppressLint("SetTextI18n")
     private fun showAddProgramDialog() {
-        val categories = homeViewModel.categories.value ?: emptyList()
-        val categoryNames = listOf("SÉLECTIONNER UNE CATÉGORIE") + categories.map { it.name.uppercase() }
-
+        homeViewModel.fetchCategories()
+        
         val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_edit_program, null)
         val titleView = dialogView.findViewById<TextView>(R.id.dialog_title)
         val inputName = dialogView.findViewById<EditText>(R.id.edit_program_name)
-        val spinner = dialogView.findViewById<Spinner>(R.id.spinner_category)
+        val spinner = dialogView.findViewById<AutoCompleteTextView>(R.id.spinner_category)
 
         titleView.text = "NOUVEAU PROGRAMME"
         
-        val adapter = ArrayAdapter(requireContext(), R.layout.spinner_item, categoryNames)
-        adapter.setDropDownViewResource(R.layout.spinner_item)
-        spinner.adapter = adapter
+        var selectedIndex = 0
+        homeViewModel.categories.observe(viewLifecycleOwner) { categories ->
+            if (categories.isEmpty()) return@observe
+            
+            val categoryNames = categories.map { it.name.uppercase() }
+            val adapter = ArrayAdapter(requireContext(), R.layout.spinner_item, categoryNames)
+            spinner.setAdapter(adapter)
+            
+            if (spinner.text.isEmpty()) {
+                spinner.setText(categoryNames[0], false)
+                selectedIndex = 0
+            }
+            
+            spinner.setOnItemClickListener { _, _, position, _ ->
+                selectedIndex = position
+            }
+        }
 
-        AlertDialog.Builder(requireContext(), R.style.ThemeOverlay_CoreUP_MaterialAlertDialog)
-            .setView(dialogView)
-            .setPositiveButton("Créer") { _, _ ->
+        AlertUtils.showCustomDialog(
+            context = requireContext(),
+            view = dialogView,
+            title = "NOUVEAU PROGRAMME",
+            positiveButtonText = "CRÉER",
+            onConfirm = {
                 val name = inputName.text.toString()
-                val selectedIndex = spinner.selectedItemPosition
-                val categoryId = if (selectedIndex > 0) categories[selectedIndex - 1].id else null
+                val categories = homeViewModel.categories.value ?: emptyList()
+                val categoryId = if (categories.isNotEmpty() && selectedIndex < categories.size) categories[selectedIndex].id else null
                 
-                if (name.isNotEmpty()) {
+                if (name.isNotEmpty() && categoryId != null) {
                     homeViewModel.createProgram(name, categoryId)
+                } else if (name.isEmpty()) {
+                    AlertUtils.showError(requireContext(), "Le nom est obligatoire")
                 } else {
-                    Toast.makeText(requireContext(), "Le nom est obligatoire", Toast.LENGTH_SHORT).show()
+                    AlertUtils.showError(requireContext(), "Veuillez sélectionner une catégorie")
                 }
             }
-            .setNegativeButton("Annuler", null)
-            .show()
+        )
     }
 
     @SuppressLint("SetTextI18n")
     private fun showUpdateProgramDialog(program: Program) {
-        val categories = homeViewModel.categories.value ?: emptyList()
-        val categoryNames = listOf("AUCUNE CATÉGORIE") + categories.map { it.name.uppercase() }
+        homeViewModel.fetchCategories()
         
         val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_edit_program, null)
         val titleView = dialogView.findViewById<TextView>(R.id.dialog_title)
         val inputName = dialogView.findViewById<EditText>(R.id.edit_program_name)
-        val spinner = dialogView.findViewById<Spinner>(R.id.spinner_category)
+        val spinner = dialogView.findViewById<AutoCompleteTextView>(R.id.spinner_category)
 
         titleView.text = "MODIFIER LE PROGRAMME"
         inputName.setText(program.name.uppercase())
         
-        val adapter = ArrayAdapter(requireContext(), R.layout.spinner_item, categoryNames)
-        adapter.setDropDownViewResource(R.layout.spinner_item)
-        spinner.adapter = adapter
-        
-        val currentCatIndex = categories.indexOfFirst { it.id == program.categoryId }
-        spinner.setSelection(if (currentCatIndex != -1) currentCatIndex + 1 else 0)
+        var selectedIndex = 0
+        homeViewModel.categories.observe(viewLifecycleOwner) { categories ->
+            if (categories.isEmpty()) return@observe
 
-        AlertDialog.Builder(requireContext(), R.style.ThemeOverlay_CoreUP_MaterialAlertDialog)
-            .setView(dialogView)
-            .setPositiveButton("Enregistrer") { _, _ ->
+            val categoryNames = categories.map { it.name.uppercase() }
+            val adapter = ArrayAdapter(requireContext(), R.layout.spinner_item, categoryNames)
+            spinner.setAdapter(adapter)
+            
+            val currentCatIndex = categories.indexOfFirst { it.id == program.categoryId }
+            val initialPosition = if (currentCatIndex != -1) currentCatIndex else 0
+            
+            if (spinner.text.isEmpty()) {
+                spinner.setText(categoryNames[initialPosition], false)
+                selectedIndex = initialPosition
+            }
+
+            spinner.setOnItemClickListener { _, _, position, _ ->
+                selectedIndex = position
+            }
+        }
+
+        AlertUtils.showCustomDialog(
+            context = requireContext(),
+            view = dialogView,
+            title = "MODIFIER LE PROGRAMME",
+            positiveButtonText = "ENREGISTRER",
+            onConfirm = {
                 val name = inputName.text.toString()
-                val selectedIndex = spinner.selectedItemPosition
-                val categoryId = if (selectedIndex > 0) categories[selectedIndex - 1].id else null
+                val categories = homeViewModel.categories.value ?: emptyList()
+                val categoryId = if (categories.isNotEmpty() && selectedIndex < categories.size) categories[selectedIndex].id else null
                 
-                if (name.isNotEmpty()) {
+                if (name.isNotEmpty() && categoryId != null) {
                     homeViewModel.updateProgram(program.id, name, categoryId)
                 }
             }
-            .setNegativeButton("Annuler", null)
-            .show()
+        )
     }
 
     private fun showDeleteConfirmationDialog(program: Program) {
-        AlertDialog.Builder(requireContext(), R.style.ThemeOverlay_CoreUP_MaterialAlertDialog)
-            .setTitle("SUPPRIMER")
-            .setMessage("Voulez-vous vraiment supprimer '${program.name}' ?")
-            .setPositiveButton("Supprimer") { _, _ ->
+        AlertUtils.showConfirmation(
+            context = requireContext(),
+            title = "SUPPRIMER",
+            message = "Voulez-vous vraiment supprimer '${program.name}' ?",
+            positiveButtonText = "SUPPRIMER",
+            isDestructive = true,
+            onConfirm = {
                 homeViewModel.deleteProgram(program.id)
             }
-            .setNegativeButton("Annuler", null)
-            .show()
+        )
     }
 
     override fun onDestroyView() {
@@ -183,7 +224,11 @@ class HomeFragment : Fragment() {
         _binding = null
     }
 
-    class HomeAdapter(private val onItemClick: (Program) -> Unit) : ListAdapter<Program, HomeViewHolder>(DiffCallback) {
+    class HomeAdapter(
+        private val onItemClick: (Program) -> Unit,
+        private val onEditClick: (Program) -> Unit,
+        private val onDeleteClick: (Program) -> Unit
+    ) : ListAdapter<Program, HomeViewHolder>(DiffCallback) {
         object DiffCallback : DiffUtil.ItemCallback<Program>() {
             override fun areItemsTheSame(oldItem: Program, newItem: Program): Boolean = oldItem.id == newItem.id
             override fun areContentsTheSame(oldItem: Program, newItem: Program): Boolean = oldItem == newItem
@@ -191,7 +236,7 @@ class HomeFragment : Fragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HomeViewHolder {
             val binding = ItemHomeBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            return HomeViewHolder(binding, onItemClick)
+            return HomeViewHolder(binding, onItemClick, onEditClick, onDeleteClick)
         }
 
         override fun onBindViewHolder(holder: HomeViewHolder, position: Int) {
@@ -199,13 +244,20 @@ class HomeFragment : Fragment() {
         }
     }
 
-    class HomeViewHolder(private val binding: ItemHomeBinding, private val onItemClick: (Program) -> Unit) : RecyclerView.ViewHolder(binding.root) {
+    class HomeViewHolder(
+        private val binding: ItemHomeBinding,
+        private val onItemClick: (Program) -> Unit,
+        private val onEditClick: (Program) -> Unit,
+        private val onDeleteClick: (Program) -> Unit
+    ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(program: Program) {
             binding.apply {
                 textViewItemHome.text = program.name
-                textViewItemHomeCategory.text = program.categoryName ?: "Sans catégorie"
+                textViewItemHomeCategory.text = program.categoryName ?: ""
                 imageViewItemHome.setImageResource(R.drawable.ic_fitness)
                 root.setOnClickListener { onItemClick(program) }
+                btnEdit.setOnClickListener { onEditClick(program) }
+                btnDelete.setOnClickListener { onDeleteClick(program) }
             }
         }
     }

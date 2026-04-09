@@ -56,7 +56,9 @@ class ProgramDetailViewModel : ViewModel() {
                         categoryId = 0,
                         muscleId = 0,
                         categoryName = null,
-                        muscleName = null
+                        muscleName = null,
+                        workoutId = workout.id,
+                        weight = workout.weight
                     )
                 }
                 
@@ -101,6 +103,40 @@ class ProgramDetailViewModel : ViewModel() {
             } catch (e: Exception) {
                 Log.e("API_DEBUG", "Error adding exercise", e)
                 _error.postValue("Erreur lors de l'ajout de l'exercice")
+                _isLoading.postValue(false)
+            }
+        }
+    }
+
+    fun deleteProgramExercise(programId: Int, workoutId: Int) {
+        _isLoading.value = true
+        viewModelScope.launch {
+            try {
+                RetrofitClient.api.deleteProgramExercise(programId, workoutId)
+                fetchProgramDetails(programId)
+            } catch (e: Exception) {
+                Log.e("ProgramDetailVM", "Error deleting exercise", e)
+                _error.postValue("Erreur lors de la suppression de l'exercice")
+                _isLoading.postValue(false)
+            }
+        }
+    }
+
+    fun updateProgramExercise(programId: Int, workoutId: Int, reps: Int?, weight: Double?, series: Int?) {
+        _isLoading.value = true
+        viewModelScope.launch {
+            try {
+                val request = ProgramExerciseRequest(
+                    exerciseId = -1, // Not used by backend for update usually, but required by data class
+                    reps = reps,
+                    weight = weight,
+                    seriesCount = series
+                )
+                RetrofitClient.api.updateProgramExercise(programId, workoutId, request)
+                fetchProgramDetails(programId)
+            } catch (e: Exception) {
+                Log.e("ProgramDetailVM", "Error updating exercise", e)
+                _error.postValue("Erreur lors de la modification de l'exercice")
                 _isLoading.postValue(false)
             }
         }

@@ -51,7 +51,14 @@ class ExerciseDetailActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        commentAdapter = CommentAdapter()
+        commentAdapter = CommentAdapter(
+            onEditClick = { comment ->
+                // TODO: Implémenter la modification du commentaire
+            },
+            onDeleteClick = { comment ->
+                // TODO: Implémenter la suppression du commentaire
+            }
+        )
         binding.recyclerComments.apply {
             layoutManager = LinearLayoutManager(this@ExerciseDetailActivity)
             adapter = commentAdapter
@@ -120,7 +127,10 @@ class ExerciseDetailActivity : AppCompatActivity() {
         }
     }
 
-    class CommentAdapter : ListAdapter<ExerciseComment, CommentViewHolder>(DiffCallback) {
+    class CommentAdapter(
+        private val onEditClick: (ExerciseComment) -> Unit,
+        private val onDeleteClick: (ExerciseComment) -> Unit
+    ) : ListAdapter<ExerciseComment, CommentViewHolder>(DiffCallback) {
         object DiffCallback : DiffUtil.ItemCallback<ExerciseComment>() {
             override fun areItemsTheSame(oldItem: ExerciseComment, newItem: ExerciseComment): Boolean = oldItem.id == newItem.id
             override fun areContentsTheSame(oldItem: ExerciseComment, newItem: ExerciseComment): Boolean = oldItem == newItem
@@ -128,7 +138,7 @@ class ExerciseDetailActivity : AppCompatActivity() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CommentViewHolder {
             val binding = ItemCommentBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            return CommentViewHolder(binding)
+            return CommentViewHolder(binding, onEditClick, onDeleteClick)
         }
 
         override fun onBindViewHolder(holder: CommentViewHolder, position: Int) {
@@ -136,11 +146,25 @@ class ExerciseDetailActivity : AppCompatActivity() {
         }
     }
 
-    class CommentViewHolder(private val binding: ItemCommentBinding) : RecyclerView.ViewHolder(binding.root) {
+    class CommentViewHolder(
+        private val binding: ItemCommentBinding,
+        private val onEditClick: (ExerciseComment) -> Unit,
+        private val onDeleteClick: (ExerciseComment) -> Unit
+    ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(comment: ExerciseComment) {
-            binding.textCommentUser.text = (comment.userName ?: "Utilisateur").uppercase()
-            binding.textCommentContent.text = comment.content
-            binding.textCommentDate.text = comment.createdAt?.substringBefore(" ") ?: ""
+            binding.apply {
+                textCommentUser.text = (comment.userName ?: "Utilisateur").uppercase()
+                textCommentContent.text = comment.content
+                textCommentDate.text = comment.createdAt?.substringBefore(" ") ?: ""
+                
+                // On pourrait vérifier ici si l'utilisateur est l'auteur du commentaire pour afficher les boutons
+                // Pour l'instant on les laisse masqués ou on les affiche pour la démo
+                // btnEditComment.visibility = View.VISIBLE
+                // btnDeleteComment.visibility = View.VISIBLE
+                
+                btnEditComment.setOnClickListener { onEditClick(comment) }
+                btnDeleteComment.setOnClickListener { onDeleteClick(comment) }
+            }
         }
     }
 }

@@ -56,9 +56,33 @@
         android:textSize="11sp"
         android:textStyle="bold"
         android:letterSpacing="0.05"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btn_edit_exercise"
         app:layout_constraintStart_toStartOf="@id/text_view_exercise_name"
         app:layout_constraintTop_toBottomOf="@id/text_view_exercise_description"
         tools:text="4 SÉRIES X 10 REPS | REPOS: 120S" />
+
+    <ImageButton
+        android:id="@+id/btn_edit_exercise"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="8dp"
+        android:src="@drawable/ic_edit"
+        app:tint="@color/spacex_white_60"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btn_delete_exercise"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageButton
+        android:id="@+id/btn_delete_exercise"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="8dp"
+        android:src="@drawable/ic_delete"
+        app:tint="@color/error_red"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

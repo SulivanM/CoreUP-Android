@@ -46,7 +46,7 @@ class MainActivity : AppCompatActivity() {
         val navController = navHostFragment!!.navController
 
         val topLevelDestinations = setOf(
-            R.id.nav_home, R.id.nav_exercices, R.id.nav_muscles, R.id.nav_categories
+            R.id.nav_home, R.id.nav_exercices, R.id.nav_amis, R.id.nav_categories
         )
 
         appBarConfiguration = AppBarConfiguration(topLevelDestinations, binding.drawerLayout)

@@ -78,6 +78,7 @@ class LoginActivity : AppCompatActivity() {
                         }
                 }
 
+                AlertUtils.hideKeyboard(this@LoginActivity)
                 AlertUtils.showSuccess(this@LoginActivity, "Connexion réussie !") {
                     goToMainActivity()
                 }

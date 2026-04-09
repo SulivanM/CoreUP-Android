@@ -37,7 +37,10 @@ class ProgramDetailActivity : AppCompatActivity() {
         binding.textDetailTitle.text = programName.uppercase()
         binding.toolbarProgram.setNavigationOnClickListener { finish() }
 
-        val adapter = ExerciseAdapter()
+        val adapter = ExerciseAdapter(
+            onEditClick = { exercise -> showUpdateExerciseDialog(exercise) },
+            onDeleteClick = { exercise -> showDeleteConfirmationDialog(exercise) }
+        )
         binding.recyclerProgramExercises.apply {
             layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@ProgramDetailActivity)
             this.adapter = adapter
@@ -57,7 +60,7 @@ class ProgramDetailActivity : AppCompatActivity() {
             val nameUpper = program.name.uppercase()
             binding.textProgramToolbarTitle.text = nameUpper
             binding.textDetailTitle.text = nameUpper
-            binding.textDetailCategory.text = (program.categoryName ?: "SANS CATÉGORIE").uppercase()
+            binding.textDetailCategory.text = (program.categoryName ?: "").uppercase()
             (binding.recyclerProgramExercises.adapter as ExerciseAdapter).submitList(program.exercises ?: emptyList())
         }
 
@@ -82,40 +85,91 @@ class ProgramDetailActivity : AppCompatActivity() {
 
     private fun showAddExerciseDialog() {
         val dialogBinding = DialogAddExerciseToProgramBinding.inflate(layoutInflater)
-        val dialog = AlertDialog.Builder(this)
-            .setView(dialogBinding.root)
-            .create()
+        dialogBinding.dialogTitle.visibility = View.GONE
+        dialogBinding.btnConfirmAdd.visibility = View.GONE
+
+        var selectedPosition = -1
 
         viewModel.exercises.observe(this) { exercises ->
             val exerciseNames = exercises.map { it.name.uppercase() }
-            val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, exerciseNames)
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-            dialogBinding.spinnerExercises.adapter = adapter
+            val adapter = ArrayAdapter(this, R.layout.spinner_item, exerciseNames)
+            dialogBinding.spinnerExercises.setAdapter(adapter)
+            
+            dialogBinding.spinnerExercises.setOnItemClickListener { _, _, position, _ ->
+                selectedPosition = position
+            }
         }
 
         viewModel.fetchAllExercises()
 
-        dialogBinding.btnConfirmAdd.setOnClickListener {
-            val selectedPosition = dialogBinding.spinnerExercises.selectedItemPosition
-            val exercises = viewModel.exercises.value
-            
-            if (exercises != null && selectedPosition != -1) {
-                val exerciseId = exercises[selectedPosition].id
+        AlertUtils.showCustomDialog(
+            context = this,
+            view = dialogBinding.root,
+            title = "AJOUTER UN EXERCICE",
+            positiveButtonText = "AJOUTER",
+            onConfirm = {
+                val exercises = viewModel.exercises.value
+                
+                if (exercises != null && selectedPosition != -1) {
+                    val exerciseId = exercises[selectedPosition].id
+                    val series = dialogBinding.editSeries.text.toString().toIntOrNull()
+                    val reps = dialogBinding.editReps.text.toString().toIntOrNull()
+                    val weight = dialogBinding.editWeight.text.toString().toDoubleOrNull()
+
+                    viewModel.addExerciseToProgram(programId, exerciseId, reps, weight, series)
+                } else {
+                    AlertUtils.showError(this, "Veuillez sélectionner un exercice")
+                }
+            }
+        )
+    }
+
+    private fun showUpdateExerciseDialog(exercise: Exercise) {
+        val dialogBinding = DialogAddExerciseToProgramBinding.inflate(layoutInflater)
+        dialogBinding.dialogTitle.visibility = View.GONE
+        dialogBinding.textInputLayoutExercise.visibility = View.GONE
+        dialogBinding.btnConfirmAdd.visibility = View.GONE
+        
+        dialogBinding.editSeries.setText(exercise.seriesCount.toString())
+        dialogBinding.editReps.setText(exercise.reps.toString())
+        dialogBinding.editWeight.setText(exercise.weight?.toString() ?: "")
+
+        AlertUtils.showCustomDialog(
+            context = this,
+            view = dialogBinding.root,
+            title = "MODIFIER L'EXERCICE",
+            positiveButtonText = "MODIFIER",
+            onConfirm = {
                 val series = dialogBinding.editSeries.text.toString().toIntOrNull()
                 val reps = dialogBinding.editReps.text.toString().toIntOrNull()
                 val weight = dialogBinding.editWeight.text.toString().toDoubleOrNull()
-
-                viewModel.addExerciseToProgram(programId, exerciseId, reps, weight, series)
-                dialog.dismiss()
-            } else {
-                AlertUtils.showError(this, "Veuillez sélectionner un exercice")
+                
+                exercise.workoutId?.let { workoutId ->
+                    viewModel.updateProgramExercise(programId, workoutId, reps, weight, series)
+                }
             }
-        }
-
-        dialog.show()
+        )
     }
 
-    class ExerciseAdapter : ListAdapter<Exercise, ExerciseViewHolder>(DiffCallback) {
+    private fun showDeleteConfirmationDialog(exercise: Exercise) {
+        AlertUtils.showConfirmation(
+            context = this,
+            title = "SUPPRIMER",
+            message = "Voulez-vous vraiment retirer cet exercice du programme ?",
+            positiveButtonText = "SUPPRIMER",
+            isDestructive = true,
+            onConfirm = {
+                exercise.workoutId?.let { workoutId ->
+                    viewModel.deleteProgramExercise(programId, workoutId)
+                }
+            }
+        )
+    }
+
+    class ExerciseAdapter(
+        private val onEditClick: (Exercise) -> Unit,
+        private val onDeleteClick: (Exercise) -> Unit
+    ) : ListAdapter<Exercise, ExerciseViewHolder>(DiffCallback) {
         object DiffCallback : DiffUtil.ItemCallback<Exercise>() {
             override fun areItemsTheSame(oldItem: Exercise, newItem: Exercise): Boolean = oldItem.id == newItem.id
             override fun areContentsTheSame(oldItem: Exercise, newItem: Exercise): Boolean = oldItem == newItem
@@ -123,7 +177,7 @@ class ProgramDetailActivity : AppCompatActivity() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ExerciseViewHolder {
             val binding = ItemExerciseBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            return ExerciseViewHolder(binding)
+            return ExerciseViewHolder(binding, onEditClick, onDeleteClick)
         }
 
         override fun onBindViewHolder(holder: ExerciseViewHolder, position: Int) {
@@ -131,7 +185,11 @@ class ProgramDetailActivity : AppCompatActivity() {
         }
     }
 
-    class ExerciseViewHolder(private val binding: ItemExerciseBinding) : RecyclerView.ViewHolder(binding.root) {
+    class ExerciseViewHolder(
+        private val binding: ItemExerciseBinding,
+        private val onEditClick: (Exercise) -> Unit,
+        private val onDeleteClick: (Exercise) -> Unit
+    ) : RecyclerView.ViewHolder(binding.root) {
         @SuppressLint("SetTextI18n")
         fun bind(exercise: Exercise) {
             binding.apply {
@@ -145,6 +203,9 @@ class ProgramDetailActivity : AppCompatActivity() {
                 }
                 textViewExerciseDetails.text = details
                 imageViewItemExercise.setImageResource(R.drawable.ic_fitness)
+                
+                btnEditExercise.setOnClickListener { onEditClick(exercise) }
+                btnDeleteExercise.setOnClickListener { onDeleteClick(exercise) }
             }
         }
     }

@@ -83,17 +83,17 @@ class FriendsFragment : Fragment() {
         val noFriends = viewModel.friends.value.isNullOrEmpty()
         val noRequests = viewModel.requests.value.isNullOrEmpty()
         binding.textNoPrograms.visibility = if (noFriends && noRequests) View.VISIBLE else View.GONE
-        binding.textNoPrograms.text = "Aucun ami ou demande"
+        binding.textNoPrograms.text = getString(R.string.no_friends_or_requests)
     }
 
     private fun showAddFriendDialog() {
         val builder = AlertDialog.Builder(requireContext())
-        builder.setTitle("Ajouter un ami")
+        builder.setTitle(getString(R.string.add_friend))
         val input = EditText(requireContext())
-        input.hint = "ID de l'utilisateur"
+        input.hint = getString(R.string.user_id_hint)
         builder.setView(input)
 
-        builder.setPositiveButton("Envoyer") { _, _ ->
+        builder.setPositiveButton(getString(R.string.send_request)) { _, _ ->
             val idStr = input.text.toString()
             if (idStr.isNotEmpty()) {
                 val id = idStr.toIntOrNull()
@@ -102,7 +102,7 @@ class FriendsFragment : Fragment() {
                 }
             }
         }
-        builder.setNegativeButton("Annuler", null)
+        builder.setNegativeButton(getString(R.string.cancel), null)
         builder.show()
     }
 
@@ -111,15 +111,18 @@ class FriendsFragment : Fragment() {
             try {
                 val response = RetrofitClient.api.sendFriendRequest(FriendRequestInput(receiverId))
                 withContext(Dispatchers.Main) {
+                    val ctx = context ?: return@withContext
                     if (response.isSuccessful) {
-                        Toast.makeText(context, "Demande envoyée", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, getString(R.string.request_sent), Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "Erreur lors de l'envoi", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, getString(R.string.error_sending_request), Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(context, "Erreur réseau", Toast.LENGTH_SHORT).show()
+                    context?.let { ctx ->
+                        Toast.makeText(ctx, getString(R.string.network_error), Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
@@ -167,7 +170,7 @@ class FriendsFragment : Fragment() {
 
     class RequestViewHolder(private val binding: ItemFriendRequestBinding, private val onAccept: (FriendRequest) -> Unit, private val onReject: (FriendRequest) -> Unit) : RecyclerView.ViewHolder(binding.root) {
         fun bind(request: FriendRequest) {
-            binding.textViewRequestName.text = "Demande de : ${request.username}"
+            binding.textViewRequestName.text = binding.root.context.getString(R.string.friend_request_from, request.username)
             binding.btnAccept.setOnClickListener { onAccept(request) }
             binding.btnReject.setOnClickListener { onReject(request) }
         }

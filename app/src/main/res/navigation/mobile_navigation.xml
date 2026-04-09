@@ -18,9 +18,9 @@
         tools:layout="@layout/fragment_home" />
 
     <fragment
-        android:id="@+id/nav_muscles"
-        android:name="com.cipecma.coreup.ui.muscles.MusclesFragment"
-        android:label="@string/menu_muscles"
+        android:id="@+id/nav_amis"
+        android:name="com.cipecma.coreup.ui.friends.FriendsFragment"
+        android:label="@string/menu_amis"
         tools:layout="@layout/fragment_home" />
 
     <fragment

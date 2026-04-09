@@ -9,7 +9,18 @@
 
     <string name="menu_home">Programmes</string>
     <string name="menu_exercices">Exercices</string>
-    <string name="menu_muscles">Muscles</string>
+    <string name="menu_amis">Amis</string>
+    <string name="no_friends_or_requests">Aucun ami ou demande</string>
+    <string name="friend_request_from">Demande de : %1$s</string>
+    <string name="add_friend">Ajouter un ami</string>
+    <string name="user_id_hint">ID de l\'utilisateur</string>
+    <string name="send_request">Envoyer</string>
+    <string name="cancel">Annuler</string>
+    <string name="request_sent">Demande envoyée</string>
+    <string name="error_sending_request">Erreur lors de l\'envoi</string>
+    <string name="network_error">Erreur réseau</string>
+    <string name="error_fetching_friends">Erreur lors de la récupération des amis</string>
+    <string name="view_friend_programs">Voir les programmes de %1$s</string>
     <string name="menu_categories">Catégories</string>
 
     <string name="lorem_ipsum_title">Lorem Ipsum"</string>

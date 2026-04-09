@@ -36,9 +36,18 @@ data class Category(
     val name: String
 )
 
-data class Muscle(
+data class Friend(
     val id: Int,
-    val name: String
+    val username: String
+)
+
+data class FriendRequest(
+    val id: Int,
+    val username: String
+)
+
+data class FriendRequestInput(
+    @SerializedName("receiver_id") val receiverId: Int
 )
 
 data class Exercise(
@@ -52,7 +61,9 @@ data class Exercise(
     @SerializedName("id_cat") val categoryId: Int,
     @SerializedName("id_muscle") val muscleId: Int,
     @SerializedName("category_name") val categoryName: String?,
-    @SerializedName("muscle_name") val muscleName: String?
+    @SerializedName("muscle_name") val muscleName: String?,
+    val workoutId: Int? = null,
+    val weight: Double? = null
 )
 
 data class ProgramExercise(
@@ -165,6 +176,24 @@ interface ApiService {
     @GET("categories")
     suspend fun getCategories(): Response<ApiResponse<List<Category>>>
 
-    @GET("muscles")
-    suspend fun getMuscles(): Response<List<Muscle>>
+    @GET("friends")
+    suspend fun getFriends(): Response<ApiResponse<List<Friend>>>
+
+    @DELETE("friends/{id}")
+    suspend fun deleteFriend(@Path("id") id: Int): Response<ApiResponse<Unit>>
+
+    @GET("friends/{id}/programs")
+    suspend fun getFriendPrograms(@Path("id") friendId: Int): Response<ApiResponse<List<Program>>>
+
+    @GET("friends/requests")
+    suspend fun getFriendRequests(): Response<ApiResponse<List<FriendRequest>>>
+
+    @POST("friends/requests")
+    suspend fun sendFriendRequest(@Body request: FriendRequestInput): Response<ApiResponse<Unit>>
+
+    @POST("friends/requests/{id}/accept")
+    suspend fun acceptFriendRequest(@Path("id") requestId: Int): Response<ApiResponse<Unit>>
+
+    @POST("friends/requests/{id}/reject")
+    suspend fun rejectFriendRequest(@Path("id") requestId: Int): Response<ApiResponse<Unit>>
 }

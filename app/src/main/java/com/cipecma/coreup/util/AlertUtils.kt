@@ -5,10 +5,13 @@ import android.app.Activity
 import android.content.Context
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.toColorInt
@@ -20,6 +23,8 @@ object AlertUtils {
     @SuppressLint("InflateParams")
     fun showToast(context: Context, message: String, isError: Boolean = false) {
         val activity = context as? Activity ?: return
+        if (activity.isFinishing || activity.isDestroyed) return
+        
         val rootView = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
 
         val inflater = LayoutInflater.from(context)
@@ -54,7 +59,9 @@ object AlertUtils {
             .setDuration(400)
             .setInterpolator(AccelerateDecelerateInterpolator())
             .withEndAction {
+                if (activity.isFinishing || activity.isDestroyed) return@withEndAction
                 toastView.postDelayed({
+                    if (activity.isFinishing || activity.isDestroyed) return@postDelayed
                     toastView.animate()
                         .alpha(0f)
                         .translationY(-50f)
@@ -78,6 +85,13 @@ object AlertUtils {
         showToast(context, message, true)
     }
 
+    fun hideKeyboard(activity: Activity) {
+        val imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        activity.currentFocus?.let {
+            imm?.hideSoftInputFromWindow(it.windowToken, 0)
+        }
+    }
+
     fun showConfirmation(
         context: Context,
         title: String,
@@ -99,5 +113,29 @@ object AlertUtils {
             dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
                 ?.setTextColor(ContextCompat.getColor(context, R.color.error_red))
         }
+    }
+
+    fun showCustomDialog(
+        context: Context,
+        view: View,
+        title: String? = null,
+        positiveButtonText: String? = "CONFIRMER",
+        negativeButtonText: String? = "ANNULER",
+        onConfirm: (() -> Unit)? = null
+    ): AlertDialog {
+        val builder = MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_CoreUP_MaterialAlertDialog)
+            .setView(view)
+        
+        title?.let { builder.setTitle(it.uppercase()) }
+        
+        if (positiveButtonText != null) {
+            builder.setPositiveButton(positiveButtonText) { _, _ -> onConfirm?.invoke() }
+        }
+        
+        if (negativeButtonText != null) {
+            builder.setNegativeButton(negativeButtonText, null)
+        }
+        
+        return builder.show()
     }
 }

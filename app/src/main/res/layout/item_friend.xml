@@ -13,7 +13,7 @@
         android:id="@+id/image_view_friend"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:src="@tools:sample/avatars"
+        tools:src="@tools:sample/avatars"
         app:tint="@color/spacex_white"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
