@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.edit
 import androidx.navigation.findNavController
@@ -18,7 +17,6 @@ import com.cipecma.coreup.auth.AuthManager
 import com.cipecma.coreup.databinding.ActivityMainBinding
 import com.cipecma.coreup.ui.main.MainViewModel
 import com.cipecma.coreup.ui.base.BaseActivity
-import com.cipecma.coreup.ui.base.BaseViewModel
 import com.cipecma.coreup.util.AlertUtils
 import com.cipecma.coreup.util.Resource
 

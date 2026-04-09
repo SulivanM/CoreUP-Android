@@ -2,6 +2,12 @@ package com.cipecma.coreup.network
 
 import com.google.gson.annotations.SerializedName
 
+data class ApiResponse<T>(
+    val status: String,
+    val message: String?,
+    val data: T
+)
+
 data class LoginResponse(val token: String)
 
 data class User(
