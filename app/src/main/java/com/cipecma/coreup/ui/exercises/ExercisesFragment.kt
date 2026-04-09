@@ -52,7 +52,7 @@ class ExercisesFragment : BaseFragment<FragmentBaseListBinding>(FragmentBaseList
                 showExerciseDialog(exercise)
             },
             onDeleteClick = { exercise ->
-                AlertUtils.showConfirmation(requireContext(), "Supprimer", "Voulez-vous supprimer l'exercice ${exercise.name} du catalogue ?") {
+                AlertUtils.showConfirmation(requireContext(), getString(R.string.dialog_delete_title), getString(R.string.dialog_delete_exercise_msg, exercise.name)) {
                     viewModel.deleteExercise(exercise.id)
                 }
             }
@@ -72,8 +72,10 @@ class ExercisesFragment : BaseFragment<FragmentBaseListBinding>(FragmentBaseList
                     binding.loadingSpinner.visibility = View.GONE
                     val exercises = resource.data
                     adapter.submitList(exercises)
-                    binding.textNoPrograms.visibility = if (exercises.isEmpty()) View.VISIBLE else View.GONE
-                    binding.textNoPrograms.text = "Aucun exercice disponible"
+                    binding.textNoPrograms.apply {
+                        visibility = if (exercises.isEmpty()) View.VISIBLE else View.GONE
+                        text = getString(R.string.no_exercises_found)
+                    }
                 }
                 is Resource.Error -> {
                     binding.loadingSpinner.visibility = View.GONE
@@ -84,7 +86,7 @@ class ExercisesFragment : BaseFragment<FragmentBaseListBinding>(FragmentBaseList
 
         viewModel.actionState.observe(viewLifecycleOwner) { resource ->
             if (resource is Resource.Success) {
-                AlertUtils.showSuccess(requireContext(), "Exercice créé avec succès")
+                AlertUtils.showSuccess(requireContext(), getString(R.string.exercise_save_success))
             } else if (resource is Resource.Error) {
                 AlertUtils.showError(requireContext(), resource.message)
             }
@@ -104,7 +106,7 @@ class ExercisesFragment : BaseFragment<FragmentBaseListBinding>(FragmentBaseList
         if (exercise != null) {
             dialogBinding.editExerciseName.setText(exercise.name)
             dialogBinding.editExerciseDescription.setText(exercise.description)
-            dialogBinding.btnConfirmExercise.text = "MODIFIER"
+            dialogBinding.btnConfirmExercise.text = getString(R.string.dialog_edit_exercise_title)
         }
 
         viewModel.categoriesState.observe(viewLifecycleOwner) { resource ->
@@ -148,7 +150,7 @@ class ExercisesFragment : BaseFragment<FragmentBaseListBinding>(FragmentBaseList
             val muscId = selectedMuscleId
 
             if (name.isEmpty() || catId == null || muscId == null) {
-                AlertUtils.showError(requireContext(), "Veuillez remplir tous les champs obligatoires")
+                AlertUtils.showError(requireContext(), getString(R.string.error_fill_required_fields))
                 return@setOnClickListener
             }
 

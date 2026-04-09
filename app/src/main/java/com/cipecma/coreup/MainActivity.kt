@@ -101,7 +101,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun confirmLogout() {
-        AlertUtils.showConfirmation(this, "Déconnexion", "Voulez-vous vous déconnecter ?", isDestructive = true) {
+        AlertUtils.showConfirmation(this, getString(R.string.dialog_logout_title), getString(R.string.dialog_logout_msg), isDestructive = true) {
             viewModel.logout()
             getSharedPreferences("auth", MODE_PRIVATE).edit { clear() }
             startActivity(Intent(this, LoginActivity::class.java).apply {

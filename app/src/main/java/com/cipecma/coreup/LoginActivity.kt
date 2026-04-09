@@ -51,7 +51,7 @@ class LoginActivity : BaseActivity() {
             if (email.isNotEmpty() && password.isNotEmpty()) {
                 viewModel.login(email, password)
             } else {
-                AlertUtils.showError(this, "Veuillez remplir tous les champs.")
+                AlertUtils.showError(this, getString(R.string.error_fill_all_fields))
             }
         }
 
@@ -69,7 +69,7 @@ class LoginActivity : BaseActivity() {
                             getSharedPreferences("auth", MODE_PRIVATE).edit { putString("token", it.data) }
                         }
                         AlertUtils.hideKeyboard(this)
-                        AlertUtils.showSuccess(this, "Connexion réussie !") { goToMainActivity() }
+                        AlertUtils.showSuccess(this, getString(R.string.login_success)) { goToMainActivity() }
                     }
                     is Resource.Error -> {
                         loginButton.isEnabled = true

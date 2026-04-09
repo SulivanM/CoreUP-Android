@@ -42,7 +42,7 @@ class HomeFragment : BaseFragment<FragmentBaseListBinding>(FragmentBaseListBindi
                 startActivity(intent)
             },
             onDeleteClick = { program ->
-                AlertUtils.showConfirmation(requireContext(), "Supprimer", "Voulez-vous supprimer le programme ${program.name} ?") {
+                AlertUtils.showConfirmation(requireContext(), getString(R.string.dialog_delete_title), getString(R.string.dialog_delete_program_msg, program.name)) {
                     viewModel.deleteProgram(program.id)
                 }
             }
@@ -63,8 +63,7 @@ class HomeFragment : BaseFragment<FragmentBaseListBinding>(FragmentBaseListBindi
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setView(dialogBinding.root)
             .create()
-
-        dialogBinding.dialogTitle.text = "NOUVEAU PROGRAMME"
+        dialogBinding.dialogTitle.text = getString(R.string.dialog_new_program_title)
 
         var selectedCategoryId: Int? = null
 
@@ -82,7 +81,7 @@ class HomeFragment : BaseFragment<FragmentBaseListBinding>(FragmentBaseListBindi
         dialogBinding.btnConfirmEdit.setOnClickListener {
             val name = dialogBinding.editProgramName.text.toString()
             if (name.isEmpty()) {
-                AlertUtils.showError(requireContext(), "Veuillez saisir un nom")
+                AlertUtils.showError(requireContext(), getString(R.string.error_enter_name))
                 return@setOnClickListener
             }
 
@@ -101,8 +100,10 @@ class HomeFragment : BaseFragment<FragmentBaseListBinding>(FragmentBaseListBindi
                     binding.loadingSpinner.visibility = View.GONE
                     val (programs, categories) = resource.data
                     adapter.submitList(programs)
-                    binding.textNoPrograms.visibility = if (programs.isEmpty()) View.VISIBLE else View.GONE
-                    binding.textNoPrograms.text = "Aucun programme trouvé"
+                    binding.textNoPrograms.apply {
+                        visibility = if (programs.isEmpty()) View.VISIBLE else View.GONE
+                        text = getString(R.string.no_programs_found)
+                    }
                 }
                 is Resource.Error -> {
                     binding.loadingSpinner.visibility = View.GONE

@@ -10,6 +10,8 @@
     <string name="menu_home">Programmes</string>
     <string name="menu_exercices">Exercices</string>
     <string name="menu_amis">Amis</string>
+    <string name="menu_categories">Catégories</string>
+    
     <string name="no_friends_or_requests">Aucun ami ou demande</string>
     <string name="friend_request_from">Demande de : %1$s</string>
     <string name="add_friend">Ajouter un ami</string>
@@ -17,20 +19,35 @@
     <string name="send_request">Envoyer</string>
     <string name="cancel">Annuler</string>
     <string name="request_sent">Demande envoyée</string>
+    
+    <string name="dialog_delete_title">Supprimer</string>
+    <string name="dialog_delete_program_msg">Voulez-vous supprimer le programme %1$s ?</string>
+    <string name="dialog_delete_exercise_msg">Voulez-vous supprimer l\'exercice %1$s du catalogue ?</string>
+    <string name="dialog_new_program_title">NOUVEAU PROGRAMME</string>
+    <string name="dialog_new_category_title">NOUVELLE CATÉGORIE</string>
+    <string name="dialog_remove_title">Retirer</string>
+    <string name="dialog_remove_exercise_msg">Retirer cet exercice du programme ?</string>
+    <string name="dialog_add_exercise_title">AJOUTER EXERCICE</string>
+    <string name="dialog_edit_exercise_title">MODIFIER SÉANCE</string>
+    <string name="dialog_logout_title">Déconnexion</string>
+    <string name="dialog_logout_msg">Voulez-vous vous déconnecter ?</string>
+    
+    <string name="error_enter_name">Veuillez saisir un nom</string>
+    <string name="error_select_exercise">Veuillez sélectionner un exercice</string>
+    <string name="error_fill_all_fields">Veuillez remplir tous les champs.</string>
+    <string name="error_fill_required_fields">Veuillez remplir tous les champs obligatoires</string>
     <string name="error_sending_request">Erreur lors de l\'envoi</string>
-    <string name="network_error">Erreur réseau</string>
     <string name="error_fetching_friends">Erreur lors de la récupération des amis</string>
+    <string name="network_error">Erreur réseau</string>
+    <string name="no_programs_found">Aucun programme trouvé</string>
+    <string name="no_exercises_found">Aucun exercice disponible</string>
+    <string name="no_categories_found">Aucune catégorie disponible</string>
+    <string name="operation_success">Opération réussie</string>
+    <string name="login_success">Connexion réussie !</string>
+    <string name="exercise_save_success">Exercice enregistré avec succès</string>
+    
+    <string name="category_name_hint">Nom de la catégorie</string>
+    <string name="create">Créer</string>
+    
     <string name="view_friend_programs">Voir les programmes de %1$s</string>
-    <string name="menu_categories">Catégories</string>
-
-    <string name="lorem_ipsum_title">Lorem Ipsum"</string>
-    <string name="lorem_ipsum">Lorem Ipsum is simply placeholder text of the printing and
-        typesetting industry. Lorem Ipsum has been the industry\'s standard placeholder text ever
-        since the 1500s, when an unknown printer took a galley of type and scrambled it to make a
-        type specimen book"
-    </string>
-    <string name="fab_content_description">Represents a view to invoke an action</string>
-    <string name="image_view_item_transform_content_description">Represents an image view in the
-        item
-    </string>
 </resources>

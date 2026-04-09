@@ -47,7 +47,7 @@ class ProgramDetailActivity : BaseActivity() {
     private fun setupToolbar() {
         setSupportActionBar(binding.layoutToolbar.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = "DÉTAILS PROGRAMME"
+        supportActionBar?.title = getString(R.string.menu_home)
         binding.layoutToolbar.toolbar.setNavigationIcon(R.drawable.ic_back)
         binding.layoutToolbar.toolbar.setNavigationOnClickListener { finish() }
     }
@@ -59,7 +59,7 @@ class ProgramDetailActivity : BaseActivity() {
                 showExerciseToProgramDialog(exercise)
             },
             onDeleteClick = { exercise ->
-                AlertUtils.showConfirmation(this, "Retirer", "Retirer cet exercice du programme ?") {
+                AlertUtils.showConfirmation(this, getString(R.string.dialog_remove_title), getString(R.string.dialog_remove_exercise_msg)) {
                     viewModel.deleteProgramExercise(programId, exercise.id)
                 }
             }
@@ -77,7 +77,7 @@ class ProgramDetailActivity : BaseActivity() {
         val dialogBinding = DialogAddExerciseToProgramBinding.inflate(layoutInflater)
         val dialog = MaterialAlertDialogBuilder(this)
             .setView(dialogBinding.root)
-            .setTitle(if (exercise == null) "AJOUTER EXERCICE" else "MODIFIER SÉANCE")
+            .setTitle(if (exercise == null) getString(R.string.dialog_add_exercise_title) else getString(R.string.dialog_edit_exercise_title))
             .create()
 
         var selectedExerciseId: Int? = exercise?.exerciseId
@@ -89,7 +89,7 @@ class ProgramDetailActivity : BaseActivity() {
             dialogBinding.editSeries.setText(exercise.seriesCount?.toString())
             dialogBinding.editReps.setText(exercise.reps?.toString())
             dialogBinding.editWeight.setText(exercise.weight?.toString())
-            dialogBinding.btnConfirmAdd.text = "MODIFIER"
+            dialogBinding.btnConfirmAdd.text = getString(R.string.dialog_edit_exercise_title)
         }
 
         viewModel.allExercises.observe(this) { resource ->
@@ -106,7 +106,7 @@ class ProgramDetailActivity : BaseActivity() {
         dialogBinding.btnConfirmAdd.setOnClickListener {
             val exId = selectedExerciseId
             if (exId == null) {
-                AlertUtils.showError(this, "Veuillez sélectionner un exercice")
+                AlertUtils.showError(this, getString(R.string.error_select_exercise))
                 return@setOnClickListener
             }
 
@@ -149,7 +149,7 @@ class ProgramDetailActivity : BaseActivity() {
 
         viewModel.actionState.observe(this) { resource ->
             if (resource is Resource.Success) {
-                AlertUtils.showSuccess(this, "Opération réussie")
+                AlertUtils.showSuccess(this, getString(R.string.operation_success))
             } else if (resource is Resource.Error) {
                 AlertUtils.showError(this, resource.message)
             }
