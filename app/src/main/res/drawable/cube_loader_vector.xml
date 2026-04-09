@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <group android:name="cube_group" android:pivotX="24" android:pivotY="24">
+        <path
+            android:name="top_face"
+            android:fillColor="@color/success_green_light"
+            android:pathData="M24,8 L40,16 L24,24 L8,16 Z" />
+        <path
+            android:name="left_face"
+            android:fillColor="@color/success_green_dark"
+            android:pathData="M8,16 L24,24 L24,40 L8,32 Z" />
+        <path
+            android:name="right_face"
+            android:fillColor="@color/success_green"
+            android:pathData="M24,24 L40,16 L40,32 L24,40 Z" />
+    </group>
+</vector>

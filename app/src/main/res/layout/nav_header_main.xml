@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="200dp"
+    android:layout_height="220dp"
     android:background="@color/spacex_black"
     android:gravity="bottom"
     android:orientation="vertical"
@@ -11,31 +10,25 @@
     <View
         android:layout_width="64dp"
         android:layout_height="64dp"
-        android:background="@drawable/bg_glass_card"
-        android:padding="16dp"/>
+        android:background="@drawable/bg_glass_card" />
 
     <TextView
         android:id="@+id/nav_header_name"
+        style="@style/CoreUP.Text.Title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingTop="20dp"
-        android:textColor="@color/spacex_white"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textAllCaps="true"
-        android:letterSpacing="0.1"/>
+        android:textSize="20sp" />
 
     <TextView
         android:id="@+id/nav_header_email"
+        style="@style/CoreUP.Text.Subtitle"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="@color/spacex_white_60"
-        android:textSize="12sp"
-        android:letterSpacing="0.05"/>
+        android:layout_height="wrap_content" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="16dp"
-        android:background="@color/spacex_border"/>
+        android:background="@color/spacex_border" />
 </LinearLayout>

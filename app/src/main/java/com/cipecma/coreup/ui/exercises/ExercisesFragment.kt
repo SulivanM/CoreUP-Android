@@ -1,40 +1,46 @@
 package com.cipecma.coreup.ui.exercises
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
 import com.cipecma.coreup.R
-import com.cipecma.coreup.databinding.FragmentHomeBinding
-import com.cipecma.coreup.databinding.ItemExerciseBinding
+import com.cipecma.coreup.databinding.FragmentBaseListBinding
+import android.widget.ArrayAdapter
+import com.cipecma.coreup.databinding.DialogEditExerciseBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.cipecma.coreup.network.ApiResponse
+import com.cipecma.coreup.network.Category
 import com.cipecma.coreup.network.Exercise
+import com.cipecma.coreup.ui.base.BaseFragment
+import com.cipecma.coreup.ui.exercises.adapters.ExercisesAdapter
+import com.cipecma.coreup.util.AlertUtils
+import com.cipecma.coreup.util.`Resource`
 
-class ExercisesFragment : Fragment() {
+class ExercisesFragment : BaseFragment<FragmentBaseListBinding>(FragmentBaseListBinding::inflate) {
 
-    private var _binding: FragmentHomeBinding? = null
-    private val binding get() = _binding!!
+    private lateinit var viewModel: ExercisesViewModel
+    private lateinit var adapter: ExercisesAdapter
 
-    @SuppressLint("SetTextI18n")
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        val exercisesViewModel = ViewModelProvider(this)[ExercisesViewModel::class.java]
-        _binding = FragmentHomeBinding.inflate(inflater, container, false)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewModel = ViewModelProvider(this)[ExercisesViewModel::class.java]
 
+        setupUI()
+        setupObservers()
+        
+        viewModel.fetchExercises()
+    }
+
+    private fun setupUI() {
         binding.textHomeTitle.text = getString(R.string.menu_exercices)
-        binding.textNoPrograms.text = "Aucun exercice disponible"
+        binding.fabAddProgram.visibility = View.VISIBLE
+        binding.fabAddProgram.setOnClickListener {
+            showExerciseDialog()
+        }
 
-        val adapter = ExercisesAdapter(
+        adapter = ExercisesAdapter(
             onClick = { exercise ->
                 val intent = Intent(requireContext(), ExerciseDetailActivity::class.java).apply {
                     putExtra("EXERCISE_ID", exercise.id)
@@ -42,86 +48,118 @@ class ExercisesFragment : Fragment() {
                 }
                 startActivity(intent)
             },
-            onEditClick = { exercise ->
-                // TODO: Implémenter la modification de l'exercice global si nécessaire
+            onEditClick = { exercise -> 
+                showExerciseDialog(exercise)
             },
             onDeleteClick = { exercise ->
-                // TODO: Implémenter la suppression de l'exercice global si nécessaire
+                AlertUtils.showConfirmation(requireContext(), "Supprimer", "Voulez-vous supprimer l'exercice ${exercise.name} du catalogue ?") {
+                    viewModel.deleteExercise(exercise.id)
+                }
             }
         )
 
         binding.recyclerviewHome.apply {
             layoutManager = LinearLayoutManager(context)
-            this.adapter = adapter
-        }
-
-        exercisesViewModel.exercises.observe(viewLifecycleOwner) { exercises ->
-            if (exercises.isNullOrEmpty()) {
-                binding.recyclerviewHome.visibility = View.GONE
-                binding.textNoPrograms.visibility = View.VISIBLE
-            } else {
-                binding.recyclerviewHome.visibility = View.VISIBLE
-                binding.textNoPrograms.visibility = View.GONE
-                adapter.submitList(exercises)
-            }
-        }
-
-        binding.fabAddProgram.visibility = View.GONE
-
-        return binding.root
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
-    class ExercisesAdapter(
-        private val onClick: (Exercise) -> Unit,
-        private val onEditClick: (Exercise) -> Unit,
-        private val onDeleteClick: (Exercise) -> Unit
-    ) : ListAdapter<Exercise, ExercisesViewHolder>(DiffCallback) {
-        
-        object DiffCallback : DiffUtil.ItemCallback<Exercise>() {
-            override fun areItemsTheSame(oldItem: Exercise, newItem: Exercise): Boolean = oldItem.id == newItem.id
-            override fun areContentsTheSame(oldItem: Exercise, newItem: Exercise): Boolean = oldItem == newItem
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ExercisesViewHolder {
-            val binding = ItemExerciseBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            return ExercisesViewHolder(binding, onClick, onEditClick, onDeleteClick)
-        }
-
-        override fun onBindViewHolder(holder: ExercisesViewHolder, position: Int) {
-            holder.bind(getItem(position))
+            this.adapter = this@ExercisesFragment.adapter
         }
     }
 
-    class ExercisesViewHolder(
-        private val binding: ItemExerciseBinding,
-        private val onClick: (Exercise) -> Unit,
-        private val onEditClick: (Exercise) -> Unit,
-        private val onDeleteClick: (Exercise) -> Unit
-    ) : RecyclerView.ViewHolder(binding.root) {
-        
-        @SuppressLint("SetTextI18n")
-        fun bind(exercise: Exercise) {
-            binding.apply {
-                textViewExerciseName.text = exercise.name
-                textViewExerciseDescription.text = exercise.description ?: ""
-                
-                val details = if (exercise.timeSeries != null) {
-                    "${exercise.seriesCount} séries x ${exercise.timeSeries} | Repos: ${exercise.restTime}s"
-                } else {
-                    "${exercise.seriesCount} séries x ${exercise.reps} reps | Repos: ${exercise.restTime}s"
+    private fun setupObservers() {
+        viewModel.exercisesState.observe(viewLifecycleOwner) { resource ->
+            when (resource) {
+                is Resource.Loading -> binding.loadingSpinner.visibility = View.VISIBLE
+                is Resource.Success -> {
+                    binding.loadingSpinner.visibility = View.GONE
+                    val exercises = resource.data
+                    adapter.submitList(exercises)
+                    binding.textNoPrograms.visibility = if (exercises.isEmpty()) View.VISIBLE else View.GONE
+                    binding.textNoPrograms.text = "Aucun exercice disponible"
                 }
-                textViewExerciseDetails.text = details
-                imageViewItemExercise.setImageResource(R.drawable.ic_fitness)
-                
-                root.setOnClickListener { onClick(exercise) }
-                btnEditExercise.setOnClickListener { onEditClick(exercise) }
-                btnDeleteExercise.setOnClickListener { onDeleteClick(exercise) }
+                is Resource.Error -> {
+                    binding.loadingSpinner.visibility = View.GONE
+                    AlertUtils.showError(requireContext(), resource.message)
+                }
             }
         }
+
+        viewModel.actionState.observe(viewLifecycleOwner) { resource ->
+            if (resource is Resource.Success) {
+                AlertUtils.showSuccess(requireContext(), "Exercice créé avec succès")
+            } else if (resource is Resource.Error) {
+                AlertUtils.showError(requireContext(), resource.message)
+            }
+        }
+    }
+
+    private fun showExerciseDialog(exercise: Exercise? = null) {
+        viewModel.fetchMetadata()
+        val dialogBinding = DialogEditExerciseBinding.inflate(layoutInflater)
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setView(dialogBinding.root)
+            .create()
+
+        var selectedCategoryId: Int? = exercise?.categoryId
+        var selectedMuscleId: Int? = exercise?.muscleId
+
+        if (exercise != null) {
+            dialogBinding.editExerciseName.setText(exercise.name)
+            dialogBinding.editExerciseDescription.setText(exercise.description)
+            dialogBinding.btnConfirmExercise.text = "MODIFIER"
+        }
+
+        viewModel.categoriesState.observe(viewLifecycleOwner) { resource ->
+            if (resource is Resource.Success) {
+                val categories = resource.data
+                val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, categories.map { it.name })
+                dialogBinding.spinnerCategory.setAdapter(adapter)
+                
+                exercise?.let { ex ->
+                    val pos = categories.indexOfFirst { it.id == ex.categoryId }
+                    if (pos >= 0) dialogBinding.spinnerCategory.setText(categories[pos].name, false)
+                }
+
+                dialogBinding.spinnerCategory.setOnItemClickListener { _, _, position, _ ->
+                    selectedCategoryId = categories[position].id
+                }
+            }
+        }
+
+        viewModel.musclesState.observe(viewLifecycleOwner) { resource ->
+            if (resource is Resource.Success) {
+                val muscles = resource.data
+                val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, muscles.map { it.name })
+                dialogBinding.spinnerMuscle.setAdapter(adapter)
+
+                exercise?.let { ex ->
+                    val pos = muscles.indexOfFirst { it.id == ex.muscleId }
+                    if (pos >= 0) dialogBinding.spinnerMuscle.setText(muscles[pos].name, false)
+                }
+
+                dialogBinding.spinnerMuscle.setOnItemClickListener { _, _, position, _ ->
+                    selectedMuscleId = muscles[position].id
+                }
+            }
+        }
+
+        dialogBinding.btnConfirmExercise.setOnClickListener {
+            val name = dialogBinding.editExerciseName.text.toString()
+            val description = dialogBinding.editExerciseDescription.text.toString()
+            val catId = selectedCategoryId
+            val muscId = selectedMuscleId
+
+            if (name.isEmpty() || catId == null || muscId == null) {
+                AlertUtils.showError(requireContext(), "Veuillez remplir tous les champs obligatoires")
+                return@setOnClickListener
+            }
+
+            if (exercise == null) {
+                viewModel.createExercise(name, description, catId, muscId)
+            } else {
+                viewModel.updateExercise(exercise.id, name, description, catId, muscId)
+            }
+            dialog.dismiss()
+        }
+
+        dialog.show()
     }
 }

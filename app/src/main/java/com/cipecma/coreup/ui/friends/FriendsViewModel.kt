@@ -1,103 +1,75 @@
 package com.cipecma.coreup.ui.friends
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import com.cipecma.coreup.network.Friend
-import com.cipecma.coreup.network.FriendRequest
-import com.cipecma.coreup.network.RetrofitClient
-import kotlinx.coroutines.launch
+import com.cipecma.coreup.network.*
+import com.cipecma.coreup.ui.base.BaseViewModel
+import com.cipecma.coreup.util.Resource
+import com.google.gson.Gson
+import retrofit2.Response
 
-class FriendsViewModel : ViewModel() {
+class FriendsViewModel : BaseViewModel() {
 
-    private val _friends = MutableLiveData<List<Friend>>()
-    val friends: LiveData<List<Friend>> = _friends
+    private val _friendsState = MutableLiveData<Resource<Triple<List<Friend>, List<FriendRequest>, List<FriendRequest>>>>()
+    val friendsState: LiveData<Resource<Triple<List<Friend>, List<FriendRequest>, List<FriendRequest>>>> = _friendsState
 
-    private val _requests = MutableLiveData<List<FriendRequest>>()
-    val requests: LiveData<List<FriendRequest>> = _requests
+    private val _searchState = MutableLiveData<Resource<List<User>>>()
+    val searchState: LiveData<Resource<List<User>>> = _searchState
 
-    private val _isLoading = MutableLiveData<Boolean>()
-    val isLoading: LiveData<Boolean> = _isLoading
+    private val _actionState = MutableLiveData<Resource<Unit>>()
+    val actionState: LiveData<Resource<Unit>> = _actionState
 
-    private val _error = MutableLiveData<String?>()
-    val error: LiveData<String?> = _error
-
-    init {
-        fetchFriends()
-        fetchRequests()
-    }
-
-    fun fetchFriends() {
-        _isLoading.value = true
-        viewModelScope.launch {
-            try {
-                val response = RetrofitClient.api.getFriends()
-                if (response.isSuccessful) {
-                    _friends.postValue(response.body()?.data ?: emptyList())
-                } else {
-                    _error.postValue("Erreur lors de la récupération des amis")
-                }
-            } catch (e: Exception) {
-                Log.e("FriendsViewModel", "Error fetching friends", e)
-                _error.postValue("Erreur réseau")
-            } finally {
-                _isLoading.postValue(false)
-            }
+    fun fetchFriendsData() {
+        launchSafe(_friendsState) {
+            val friends = handleResponse(RetrofitClient.api.getFriends())
+            val received = handleResponse(RetrofitClient.api.getFriendRequests())
+            val sent = handleResponse(RetrofitClient.api.getSentFriendRequests())
+            Triple(friends, received, sent)
         }
     }
 
-    fun fetchRequests() {
-        viewModelScope.launch {
-            try {
-                val response = RetrofitClient.api.getFriendRequests()
-                if (response.isSuccessful) {
-                    _requests.postValue(response.body()?.data ?: emptyList())
-                }
-            } catch (e: Exception) {
-                Log.e("FriendsViewModel", "Error fetching requests", e)
-            }
+    fun searchUsers(query: String) {
+        launchSafe(_searchState) {
+            handleResponse(RetrofitClient.api.searchUsers(query))
         }
     }
 
-    fun deleteFriend(friendId: Int) {
-        viewModelScope.launch {
-            try {
-                val response = RetrofitClient.api.deleteFriend(friendId)
-                if (response.isSuccessful) {
-                    fetchFriends()
-                }
-            } catch (e: Exception) {
-                Log.e("FriendsViewModel", "Error deleting friend", e)
-            }
+    fun acceptRequest(id: Int) {
+        launchSafe(_actionState) {
+            handleResponse(RetrofitClient.api.acceptFriendRequest(id))
+            fetchFriendsData()
         }
     }
 
-    fun acceptRequest(requestId: Int) {
-        viewModelScope.launch {
-            try {
-                val response = RetrofitClient.api.acceptFriendRequest(requestId)
-                if (response.isSuccessful) {
-                    fetchRequests()
-                    fetchFriends()
-                }
-            } catch (e: Exception) {
-                Log.e("FriendsViewModel", "Error accepting request", e)
-            }
+    fun rejectRequest(id: Int) {
+        launchSafe(_actionState) {
+            handleResponse(RetrofitClient.api.rejectFriendRequest(id))
+            fetchFriendsData()
         }
     }
 
-    fun rejectRequest(requestId: Int) {
-        viewModelScope.launch {
-            try {
-                val response = RetrofitClient.api.rejectFriendRequest(requestId)
-                if (response.isSuccessful) {
-                    fetchRequests()
-                }
-            } catch (e: Exception) {
-                Log.e("FriendsViewModel", "Error rejecting request", e)
-            }
+    fun cancelRequest(id: Int) {
+        launchSafe(_actionState) {
+            handleResponse(RetrofitClient.api.cancelFriendRequest(id))
+            fetchFriendsData()
         }
+    }
+
+    fun deleteFriend(id: Int) {
+        launchSafe(_actionState) {
+            handleResponse(RetrofitClient.api.deleteFriend(id))
+            fetchFriendsData()
+        }
+    }
+
+    fun sendFriendRequest(receiverId: Int) {
+        launchSafe(_actionState) {
+            handleResponse(RetrofitClient.api.sendFriendRequest(FriendRequestInput(receiverId)))
+            fetchFriendsData()
+        }
+    }
+
+    fun clearActionState() {
+        _actionState.value = null
     }
 }

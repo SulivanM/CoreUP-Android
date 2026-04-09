@@ -1,74 +1,82 @@
 package com.cipecma.coreup.ui.categories
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
-import android.widget.ImageView
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
 import com.cipecma.coreup.R
-import com.cipecma.coreup.databinding.FragmentHomeBinding
-import com.cipecma.coreup.databinding.ItemHomeBinding
+import com.cipecma.coreup.databinding.FragmentBaseListBinding
+import com.cipecma.coreup.ui.base.BaseFragment
+import com.cipecma.coreup.ui.categories.adapters.CategoriesAdapter
+import com.cipecma.coreup.util.AlertUtils
+import com.cipecma.coreup.util.Resource
 
-class CategoriesFragment : Fragment() {
+class CategoriesFragment : BaseFragment<FragmentBaseListBinding>(FragmentBaseListBinding::inflate) {
 
-    private var _binding: FragmentHomeBinding? = null
-    private val binding get() = _binding!!
+    private lateinit var viewModel: CategoriesViewModel
+    private lateinit var adapter: CategoriesAdapter
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        val categoriesViewModel = ViewModelProvider(this)[CategoriesViewModel::class.java]
-        _binding = FragmentHomeBinding.inflate(inflater, container, false)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewModel = ViewModelProvider(this)[CategoriesViewModel::class.java]
 
+        setupUI()
+        setupObservers()
+        
+        viewModel.fetchCategories()
+    }
+
+    private fun setupUI() {
         binding.textHomeTitle.text = getString(R.string.menu_categories)
+        binding.fabAddProgram.visibility = View.VISIBLE
+        binding.fabAddProgram.setOnClickListener {
+            showAddCategoryDialog()
+        }
+        
+        adapter = CategoriesAdapter { category ->
+            AlertUtils.showSuccess(requireContext(), "Catégorie : ${category.name}")
+        }
 
-        val adapter = CategoriesAdapter()
         binding.recyclerviewHome.apply {
             layoutManager = LinearLayoutManager(context)
-            this.adapter = adapter
-        }
-
-        categoriesViewModel.categories.observe(viewLifecycleOwner) {
-            adapter.submitList(it)
-        }
-        return binding.root
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
-    class CategoriesAdapter : ListAdapter<String, CategoriesViewHolder>(DiffCallback) {
-        
-        object DiffCallback : DiffUtil.ItemCallback<String>() {
-            override fun areItemsTheSame(oldItem: String, newItem: String): Boolean = oldItem == newItem
-            override fun areContentsTheSame(oldItem: String, newItem: String): Boolean = oldItem == newItem
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoriesViewHolder {
-            val binding = ItemHomeBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            return CategoriesViewHolder(binding)
-        }
-
-        override fun onBindViewHolder(holder: CategoriesViewHolder, position: Int) {
-            holder.bind(getItem(position))
+            this.adapter = this@CategoriesFragment.adapter
         }
     }
 
-    class CategoriesViewHolder(private val binding: ItemHomeBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(category: String) {
-            binding.textViewItemHome.text = category
-            binding.imageViewItemHome.setImageResource(R.drawable.ic_camera_black_24dp)
+    private fun showAddCategoryDialog() {
+        val input = android.widget.EditText(requireContext()).apply {
+            hint = "Nom de la catégorie"
+            setPadding(64, 32, 64, 32)
+        }
+
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setTitle("NOUVELLE CATÉGORIE")
+            .setView(input)
+            .setPositiveButton("CRÉER") { _, _ ->
+                val name = input.text.toString()
+                if (name.isNotEmpty()) {
+                    viewModel.createCategory(name)
+                }
+            }
+            .setNegativeButton("ANNULER", null)
+            .show()
+    }
+
+    private fun setupObservers() {
+        viewModel.categoriesState.observe(viewLifecycleOwner) { resource ->
+            when (resource) {
+                is Resource.Loading -> binding.loadingSpinner.visibility = View.VISIBLE
+                is Resource.Success -> {
+                    binding.loadingSpinner.visibility = View.GONE
+                    adapter.submitList(resource.data)
+                    binding.textNoPrograms.visibility = if (resource.data.isEmpty()) View.VISIBLE else View.GONE
+                    binding.textNoPrograms.text = "Aucune catégorie disponible"
+                }
+                is Resource.Error -> {
+                    binding.loadingSpinner.visibility = View.GONE
+                    AlertUtils.showError(requireContext(), resource.message)
+                }
+            }
         }
     }
 }

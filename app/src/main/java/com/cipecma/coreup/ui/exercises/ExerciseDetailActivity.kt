@@ -1,29 +1,21 @@
 package com.cipecma.coreup.ui.exercises
 
 import android.os.Bundle
-import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.DiffUtil
+import androidx.activity.viewModels
+import com.cipecma.coreup.ui.base.BaseActivity
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
 import com.cipecma.coreup.databinding.ActivityExerciseDetailBinding
-import com.cipecma.coreup.databinding.ItemCommentBinding
-import com.cipecma.coreup.network.ExerciseComment
-import com.cipecma.coreup.network.ExerciseCommentRequest
-import com.cipecma.coreup.network.RetrofitClient
+import com.cipecma.coreup.ui.exercises.adapters.CommentAdapter
 import com.cipecma.coreup.util.AlertUtils
-import kotlinx.coroutines.launch
+import com.cipecma.coreup.util.Resource
 
-class ExerciseDetailActivity : AppCompatActivity() {
+class ExerciseDetailActivity : BaseActivity() {
 
     private lateinit var binding: ActivityExerciseDetailBinding
+    private val viewModel: ExerciseDetailViewModel by viewModels()
+    private lateinit var adapter: CommentAdapter
     private var exerciseId: Int = -1
-    private lateinit var commentAdapter: CommentAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,139 +23,67 @@ class ExerciseDetailActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         exerciseId = intent.getIntExtra("EXERCISE_ID", -1)
-        val exerciseName = intent.getStringExtra("EXERCISE_NAME") ?: "DÉTAILS"
-
-        binding.textExerciseTitle.text = exerciseName.uppercase()
-        binding.toolbarExercise.setNavigationOnClickListener { finish() }
-
-        setupRecyclerView()
-        fetchExerciseDetails()
-        fetchComments()
-
-        binding.btnSendComment.setOnClickListener {
-            val content = binding.editComment.text.toString().trim()
-            if (content.isNotEmpty()) {
-                sendComment(content)
-            } else {
-                AlertUtils.showError(this, "Veuillez écrire un commentaire.")
-            }
+        if (exerciseId == -1) {
+            finish()
+            return
         }
+
+        setupToolbar()
+        setupUI()
+        setupObservers()
+
+        viewModel.fetchExerciseDetail(exerciseId)
     }
 
-    private fun setupRecyclerView() {
-        commentAdapter = CommentAdapter(
-            onEditClick = { comment ->
-                // TODO: Implémenter la modification du commentaire
-            },
-            onDeleteClick = { comment ->
-                // TODO: Implémenter la suppression du commentaire
-            }
-        )
+    private fun setupToolbar() {
+        setSupportActionBar(binding.layoutToolbar.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.title = "DÉTAILS EXERCICE"
+        binding.layoutToolbar.toolbar.setNavigationIcon(com.cipecma.coreup.R.drawable.ic_back)
+        binding.layoutToolbar.toolbar.setNavigationOnClickListener { finish() }
+    }
+
+    private fun setupUI() {
+        adapter = CommentAdapter()
         binding.recyclerComments.apply {
             layoutManager = LinearLayoutManager(this@ExerciseDetailActivity)
-            adapter = commentAdapter
+            this.adapter = this@ExerciseDetailActivity.adapter
         }
-    }
 
-    private fun fetchExerciseDetails() {
-        lifecycleScope.launch {
-            try {
-                val response = RetrofitClient.api.getExercise(exerciseId)
-                val exercise = response.data
-                binding.apply {
-                    textExerciseDescription.text = exercise.description ?: "Aucune description"
-                    textExerciseMuscle.text = (exercise.muscleName ?: "Inconnu").uppercase()
-                    textExerciseCategory.text = (exercise.categoryName ?: "Inconnu").uppercase()
-                }
-            } catch (e: Exception) {
-                AlertUtils.showError(this@ExerciseDetailActivity, "Erreur lors du chargement des détails")
+        binding.btnSendComment.setOnClickListener {
+            val content = binding.editComment.text.toString()
+            if (content.isNotEmpty()) {
+                viewModel.addComment(exerciseId, content)
+                binding.editComment.text.clear()
             }
         }
     }
 
-    private fun fetchComments() {
-        binding.loadingComments.visibility = View.VISIBLE
-        lifecycleScope.launch {
-            try {
-                val response = RetrofitClient.api.getExerciseComments(exerciseId)
-                if (response.isSuccessful) {
-                    val comments = response.body()?.data ?: emptyList()
-                    commentAdapter.submitList(comments)
-                    
-                    if (comments.isEmpty()) {
-                        binding.textNoComments.visibility = View.VISIBLE
-                        binding.recyclerComments.visibility = View.GONE
-                    } else {
-                        binding.textNoComments.visibility = View.GONE
-                        binding.recyclerComments.visibility = View.VISIBLE
-                    }
-                } else {
-                    Log.e("ExerciseDetail", "API Error: ${response.code()}")
-                    AlertUtils.showError(this@ExerciseDetailActivity, "Erreur serveur : ${response.code()}")
-                }
-            } catch (e: Exception) {
-                Log.e("ExerciseDetail", "Error fetching comments", e)
-                AlertUtils.showError(this@ExerciseDetailActivity, "Erreur lors du chargement des commentaires")
-            } finally {
-                binding.loadingComments.visibility = View.GONE
+    private fun setupObservers() {
+        viewModel.exerciseState.observe(this) { resource ->
+            if (resource is Resource.Success) {
+                supportActionBar?.title = resource.data.name
+                binding.textExerciseDescription.text = resource.data.description ?: "Pas de description"
             }
         }
-    }
 
-    private fun sendComment(content: String) {
-        lifecycleScope.launch {
-            try {
-                val response = RetrofitClient.api.addExerciseComment(exerciseId, ExerciseCommentRequest(content))
-                if (response.isSuccessful) {
-                    binding.editComment.text.clear()
-                    AlertUtils.showSuccess(this@ExerciseDetailActivity, "Commentaire ajouté")
-                    fetchComments()
-                } else {
-                    AlertUtils.showError(this@ExerciseDetailActivity, "Erreur lors de l'envoi")
+        viewModel.commentsState.observe(this) { resource ->
+            when (resource) {
+                is Resource.Loading -> binding.loadingComments.visibility = View.VISIBLE
+                is Resource.Success -> {
+                    binding.loadingComments.visibility = View.GONE
+                    adapter.submitList(resource.data)
                 }
-            } catch (e: Exception) {
-                AlertUtils.showError(this@ExerciseDetailActivity, "Erreur réseau")
+                is Resource.Error -> {
+                    binding.loadingComments.visibility = View.GONE
+                    AlertUtils.showError(this, resource.message)
+                }
             }
         }
-    }
 
-    class CommentAdapter(
-        private val onEditClick: (ExerciseComment) -> Unit,
-        private val onDeleteClick: (ExerciseComment) -> Unit
-    ) : ListAdapter<ExerciseComment, CommentViewHolder>(DiffCallback) {
-        object DiffCallback : DiffUtil.ItemCallback<ExerciseComment>() {
-            override fun areItemsTheSame(oldItem: ExerciseComment, newItem: ExerciseComment): Boolean = oldItem.id == newItem.id
-            override fun areContentsTheSame(oldItem: ExerciseComment, newItem: ExerciseComment): Boolean = oldItem == newItem
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CommentViewHolder {
-            val binding = ItemCommentBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            return CommentViewHolder(binding, onEditClick, onDeleteClick)
-        }
-
-        override fun onBindViewHolder(holder: CommentViewHolder, position: Int) {
-            holder.bind(getItem(position))
-        }
-    }
-
-    class CommentViewHolder(
-        private val binding: ItemCommentBinding,
-        private val onEditClick: (ExerciseComment) -> Unit,
-        private val onDeleteClick: (ExerciseComment) -> Unit
-    ) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(comment: ExerciseComment) {
-            binding.apply {
-                textCommentUser.text = (comment.userName ?: "Utilisateur").uppercase()
-                textCommentContent.text = comment.content
-                textCommentDate.text = comment.createdAt?.substringBefore(" ") ?: ""
-                
-                // On pourrait vérifier ici si l'utilisateur est l'auteur du commentaire pour afficher les boutons
-                // Pour l'instant on les laisse masqués ou on les affiche pour la démo
-                // btnEditComment.visibility = View.VISIBLE
-                // btnDeleteComment.visibility = View.VISIBLE
-                
-                btnEditComment.setOnClickListener { onEditClick(comment) }
-                btnDeleteComment.setOnClickListener { onDeleteClick(comment) }
+        viewModel.actionState.observe(this) { resource ->
+            if (resource is Resource.Error) {
+                AlertUtils.showError(this, resource.message)
             }
         }
     }

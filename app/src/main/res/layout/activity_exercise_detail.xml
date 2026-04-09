@@ -12,23 +12,9 @@
         android:background="@android:color/transparent"
         app:elevation="0dp">
 
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/toolbar_exercise"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            app:navigationIcon="@drawable/ic_back">
-
-            <TextView
-                android:id="@+id/text_exercise_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/spacex_white"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textAllCaps="true"
-                android:letterSpacing="0.1"
-                tools:text="DÉTAILS EXERCICE" />
-        </androidx.appcompat.widget.Toolbar>
+    <include
+        android:id="@+id/layout_toolbar"
+        layout="@layout/layout_toolbar" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView

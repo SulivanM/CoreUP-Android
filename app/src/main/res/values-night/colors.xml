@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="spacex_black">#000000</color>
+    <color name="spacex_dark_gray">#0A0A0A</color>
+    <color name="spacex_gray">#808080</color>
+    <color name="spacex_card_bg">#121212</color>
+    <color name="spacex_white">#FFFFFF</color>
+    <color name="spacex_white_60">#99FFFFFF</color>
+    <color name="spacex_white_30">#4DFFFFFF</color>
+    <color name="spacex_white_20">#33FFFFFF</color>
+    <color name="spacex_white_10">#1AFFFFFF</color>
+    <color name="spacex_border">#33FFFFFF</color>
+    <color name="spacex_glass">#1AFFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="success_green_light">#5DFFB1</color>
+    <color name="success_green">#00FF88</color>
+    <color name="success_green_dark">#00CC6A</color>
+    <color name="error_red">#FF4B4B</color>
+    <color name="info_blue">#00D1FF</color>
+
+    <color name="card_background">@color/spacex_card_bg</color>
+    <color name="text_primary">@color/spacex_white</color>
+    <color name="text_secondary">@color/spacex_white_60</color>
+    <color name="text_detail">@color/spacex_white_30</color>
+    <color name="accent">@color/info_blue</color>
+</resources>

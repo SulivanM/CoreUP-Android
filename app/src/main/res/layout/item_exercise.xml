@@ -2,83 +2,66 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    style="@style/CoreUP.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="8dp"
-    android:background="@drawable/bg_glass_card"
-    android:padding="20dp"
     android:foreground="?attr/selectableItemBackground">
 
     <ImageView
         android:id="@+id/image_view_item_exercise"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        app:tint="@color/spacex_white"
+        app:tint="@color/text_primary"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_fitness" />
+        tools:src="@tools:sample/avatars" />
 
     <TextView
         android:id="@+id/text_view_exercise_name"
+        style="@style/CoreUP.Text.Title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
-        android:textColor="@color/spacex_white"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:textAllCaps="true"
-        android:letterSpacing="0.1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/image_view_item_exercise"
         app:layout_constraintTop_toTopOf="parent"
-        tools:text="POMPES" />
+        tools:text="EXERCISE NAME" />
 
     <TextView
         android:id="@+id/text_view_exercise_description"
+        style="@style/CoreUP.Text.Subtitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textColor="@color/spacex_white_60"
-        android:textSize="11sp"
-        android:letterSpacing="0.05"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:visibility="gone"
+        app:layout_constraintEnd_toStartOf="@id/btn_edit_exercise"
         app:layout_constraintStart_toStartOf="@id/text_view_exercise_name"
         app:layout_constraintTop_toBottomOf="@id/text_view_exercise_name"
-        tools:text="Exercice polyarticulaire pour les pectoraux" />
+        tools:text="Description of the exercise"
+        tools:visibility="visible" />
 
     <TextView
         android:id="@+id/text_view_exercise_details"
+        style="@style/CoreUP.Text.Subtitle"
+        android:textColor="@color/text_detail"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:textColor="@color/success_green"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        android:letterSpacing="0.05"
+        android:layout_marginTop="2dp"
         app:layout_constraintEnd_toStartOf="@id/btn_edit_exercise"
         app:layout_constraintStart_toStartOf="@id/text_view_exercise_name"
         app:layout_constraintTop_toBottomOf="@id/text_view_exercise_description"
-        tools:text="4 SÉRIES X 10 REPS | REPOS: 120S" />
+        tools:text="3 SÉRIES X 12 REPS | REPOS: 60S" />
 
     <ImageButton
         android:id="@+id/btn_edit_exercise"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:padding="8dp"
+        style="@style/CoreUP.Icon.Action"
         android:src="@drawable/ic_edit"
-        app:tint="@color/spacex_white_60"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/btn_delete_exercise"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageButton
         android:id="@+id/btn_delete_exercise"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:padding="8dp"
+        style="@style/CoreUP.Icon.Action"
         android:src="@drawable/ic_delete"
         app:tint="@color/error_red"
         app:layout_constraintBottom_toBottomOf="parent"

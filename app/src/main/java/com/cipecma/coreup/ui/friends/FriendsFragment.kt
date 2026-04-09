@@ -1,183 +1,130 @@
 package com.cipecma.coreup.ui.friends
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.ConcatAdapter
-import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
 import com.cipecma.coreup.R
-import com.cipecma.coreup.databinding.FragmentHomeBinding
-import com.cipecma.coreup.databinding.ItemFriendBinding
-import com.cipecma.coreup.databinding.ItemFriendRequestBinding
-import com.cipecma.coreup.network.Friend
-import com.cipecma.coreup.network.FriendRequest
-import com.cipecma.coreup.network.FriendRequestInput
-import com.cipecma.coreup.network.RetrofitClient
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.cipecma.coreup.databinding.FragmentBaseListBinding
+import com.cipecma.coreup.ui.base.BaseFragment
+import com.cipecma.coreup.ui.friends.adapters.FriendsAdapter
+import com.cipecma.coreup.ui.friends.adapters.RequestsAdapter
+import com.cipecma.coreup.ui.friends.adapters.SentRequestsAdapter
+import com.cipecma.coreup.ui.friends.adapters.UserSearchAdapter
+import com.cipecma.coreup.util.AlertUtils
+import com.cipecma.coreup.util.Resource
 
-class FriendsFragment : Fragment() {
+class FriendsFragment : BaseFragment<FragmentBaseListBinding>(FragmentBaseListBinding::inflate) {
 
-    private var _binding: FragmentHomeBinding? = null
-    private val binding get() = _binding!!
     private lateinit var viewModel: FriendsViewModel
+    private lateinit var friendsAdapter: FriendsAdapter
+    private lateinit var requestsAdapter: RequestsAdapter
+    private lateinit var sentRequestsAdapter: SentRequestsAdapter
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         viewModel = ViewModelProvider(this)[FriendsViewModel::class.java]
-        _binding = FragmentHomeBinding.inflate(inflater, container, false)
 
+        setupUI()
+        setupObservers()
+        
+        viewModel.fetchFriendsData()
+    }
+
+    private fun setupUI() {
         binding.textHomeTitle.text = getString(R.string.menu_amis)
-        binding.fabAddProgram.contentDescription = "Ajouter un ami"
-
-        val friendsAdapter = FriendsAdapter { friend ->
-            // TODO: Navigate to friend's programs
-            Toast.makeText(context, "Voir les programmes de ${friend.username}", Toast.LENGTH_SHORT).show()
-        }
-        val requestsAdapter = RequestsAdapter(
-            onAccept = { viewModel.acceptRequest(it.id) },
-            onReject = { viewModel.rejectRequest(it.id) }
+        
+        friendsAdapter = FriendsAdapter(
+            onViewPrograms = { },
+            onDelete = { friend ->
+                AlertUtils.showConfirmation(requireContext(), "Supprimer", "Supprimer ${friend.username} ?") {
+                    viewModel.deleteFriend(friend.id)
+                }
+            }
         )
+
+        requestsAdapter = RequestsAdapter(
+            onAccept = { request -> viewModel.acceptRequest(request.id) },
+            onReject = { request -> viewModel.rejectRequest(request.id) }
+        )
+
+        sentRequestsAdapter = SentRequestsAdapter { request ->
+            AlertUtils.showConfirmation(requireContext(), "Annuler", "Annuler la demande envoyée à ${request.username} ?") {
+                viewModel.cancelRequest(request.id)
+            }
+        }
 
         binding.recyclerviewHome.apply {
             layoutManager = LinearLayoutManager(context)
-            adapter = ConcatAdapter(requestsAdapter, friendsAdapter)
+            adapter = ConcatAdapter(requestsAdapter, sentRequestsAdapter, friendsAdapter)
         }
 
-        viewModel.friends.observe(viewLifecycleOwner) {
-            friendsAdapter.submitList(it)
-            updateEmptyState()
-        }
-
-        viewModel.requests.observe(viewLifecycleOwner) {
-            requestsAdapter.submitList(it)
-            updateEmptyState()
-        }
-
-        viewModel.isLoading.observe(viewLifecycleOwner) {
-            binding.loadingSpinner.visibility = if (it) View.VISIBLE else View.GONE
-        }
-
+        binding.fabAddProgram.setImageResource(android.R.drawable.ic_menu_add)
         binding.fabAddProgram.setOnClickListener {
-            showAddFriendDialog()
+            showSearchDialog()
+        }
+    }
+
+    private fun showSearchDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_user_search, null)
+        val editSearch = dialogView.findViewById<android.widget.EditText>(R.id.edit_search_user)
+        val recycler = dialogView.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recycler_search_results)
+
+        val searchAdapter = UserSearchAdapter { user ->
+            viewModel.sendFriendRequest(user.id ?: -1)
         }
 
-        return binding.root
+        recycler.apply {
+            layoutManager = LinearLayoutManager(requireContext())
+            adapter = searchAdapter
+        }
+
+        viewModel.searchState.observe(viewLifecycleOwner) { resource ->
+            if (resource is Resource.Success) {
+                searchAdapter.submitList(resource.data)
+            }
+        }
+
+        editSearch.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val query = s.toString()
+                if (query.length >= 2) viewModel.searchUsers(query)
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+
+        AlertUtils.showCustomDialog(requireContext(), dialogView, "Rechercher un ami", null, "FERMER")
     }
 
-    private fun updateEmptyState() {
-        val noFriends = viewModel.friends.value.isNullOrEmpty()
-        val noRequests = viewModel.requests.value.isNullOrEmpty()
-        binding.textNoPrograms.visibility = if (noFriends && noRequests) View.VISIBLE else View.GONE
-        binding.textNoPrograms.text = getString(R.string.no_friends_or_requests)
-    }
-
-    private fun showAddFriendDialog() {
-        val builder = AlertDialog.Builder(requireContext())
-        builder.setTitle(getString(R.string.add_friend))
-        val input = EditText(requireContext())
-        input.hint = getString(R.string.user_id_hint)
-        builder.setView(input)
-
-        builder.setPositiveButton(getString(R.string.send_request)) { _, _ ->
-            val idStr = input.text.toString()
-            if (idStr.isNotEmpty()) {
-                val id = idStr.toIntOrNull()
-                if (id != null) {
-                    sendRequest(id)
+    private fun setupObservers() {
+        viewModel.friendsState.observe(viewLifecycleOwner) { resource ->
+            when (resource) {
+                is Resource.Loading -> binding.loadingSpinner.visibility = View.VISIBLE
+                is Resource.Success -> {
+                    binding.loadingSpinner.visibility = View.GONE
+                    requestsAdapter.submitList(resource.data.second)
+                    sentRequestsAdapter.submitList(resource.data.third)
+                    friendsAdapter.submitList(resource.data.first)
+                    binding.textNoPrograms.visibility = if (resource.data.first.isEmpty() && resource.data.second.isEmpty() && resource.data.third.isEmpty()) View.VISIBLE else View.GONE
+                    binding.textNoPrograms.text = "Aucun ami ou demande"
+                }
+                is Resource.Error -> {
+                    binding.loadingSpinner.visibility = View.GONE
+                    AlertUtils.showError(requireContext(), resource.message)
                 }
             }
         }
-        builder.setNegativeButton(getString(R.string.cancel), null)
-        builder.show()
-    }
 
-    private fun sendRequest(receiverId: Int) {
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                val response = RetrofitClient.api.sendFriendRequest(FriendRequestInput(receiverId))
-                withContext(Dispatchers.Main) {
-                    val ctx = context ?: return@withContext
-                    if (response.isSuccessful) {
-                        Toast.makeText(ctx, getString(R.string.request_sent), Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(ctx, getString(R.string.error_sending_request), Toast.LENGTH_SHORT).show()
-                    }
-                }
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    context?.let { ctx ->
-                        Toast.makeText(ctx, getString(R.string.network_error), Toast.LENGTH_SHORT).show()
-                    }
-                }
+        viewModel.actionState.observe(viewLifecycleOwner) { resource ->
+            if (resource is Resource.Success) {
+                AlertUtils.showSuccess(requireContext(), "Opération réussie")
+                viewModel.clearActionState()
+            } else if (resource is Resource.Error) {
+                AlertUtils.showError(requireContext(), resource.message)
+                viewModel.clearActionState()
             }
         }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
-    class FriendsAdapter(private val onClick: (Friend) -> Unit) : ListAdapter<Friend, FriendViewHolder>(FriendDiffCallback) {
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FriendViewHolder {
-            val binding = ItemFriendBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            return FriendViewHolder(binding, onClick)
-        }
-
-        override fun onBindViewHolder(holder: FriendViewHolder, position: Int) {
-            holder.bind(getItem(position))
-        }
-    }
-
-    class FriendViewHolder(private val binding: ItemFriendBinding, private val onClick: (Friend) -> Unit) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(friend: Friend) {
-            binding.textViewFriendName.text = friend.username
-            binding.root.setOnClickListener { onClick(friend) }
-            binding.btnViewPrograms.setOnClickListener { onClick(friend) }
-        }
-    }
-
-    object FriendDiffCallback : DiffUtil.ItemCallback<Friend>() {
-        override fun areItemsTheSame(oldItem: Friend, newItem: Friend): Boolean = oldItem.id == newItem.id
-        override fun areContentsTheSame(oldItem: Friend, newItem: Friend): Boolean = oldItem == newItem
-    }
-
-    class RequestsAdapter(private val onAccept: (FriendRequest) -> Unit, private val onReject: (FriendRequest) -> Unit) : ListAdapter<FriendRequest, RequestViewHolder>(RequestDiffCallback) {
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RequestViewHolder {
-            val binding = ItemFriendRequestBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-            return RequestViewHolder(binding, onAccept, onReject)
-        }
-
-        override fun onBindViewHolder(holder: RequestViewHolder, position: Int) {
-            holder.bind(getItem(position))
-        }
-    }
-
-    class RequestViewHolder(private val binding: ItemFriendRequestBinding, private val onAccept: (FriendRequest) -> Unit, private val onReject: (FriendRequest) -> Unit) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(request: FriendRequest) {
-            binding.textViewRequestName.text = binding.root.context.getString(R.string.friend_request_from, request.username)
-            binding.btnAccept.setOnClickListener { onAccept(request) }
-            binding.btnReject.setOnClickListener { onReject(request) }
-        }
-    }
-
-    object RequestDiffCallback : DiffUtil.ItemCallback<FriendRequest>() {
-        override fun areItemsTheSame(oldItem: FriendRequest, newItem: FriendRequest): Boolean = oldItem.id == newItem.id
-        override fun areContentsTheSame(oldItem: FriendRequest, newItem: FriendRequest): Boolean = oldItem == newItem
     }
 }

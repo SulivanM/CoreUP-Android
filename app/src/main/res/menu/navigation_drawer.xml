@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     tools:showIn="navigation_view">
 
@@ -21,6 +22,16 @@
             android:icon="@drawable/ic_categories"
             android:title="Catégories" />
     </group>
+
+    <item android:title="Préférences">
+        <menu>
+            <item
+                android:id="@+id/nav_dark_mode"
+                android:icon="@drawable/ic_home"
+                android:title="Mode Sombre"
+                app:actionLayout="@layout/drawer_switch" />
+        </menu>
+    </item>
 
     <item android:title="Compte">
         <menu>

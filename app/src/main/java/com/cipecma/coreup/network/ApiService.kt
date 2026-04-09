@@ -7,14 +7,14 @@ import retrofit2.http.*
 data class LoginResponse(val token: String)
 
 data class User(
+    val id: Int?,
+    val username: String?,
     val email: String,
     @SerializedName("first_name") val firstName: String,
     @SerializedName("last_name") val lastName: String
 )
 
-data class UserInfoResponse(
-    val user: User
-)
+data class UserInfoResponse(val user: User)
 
 data class Program(
     val id: Int,
@@ -28,7 +28,7 @@ data class Program(
 
 data class ProgramRequest(
     val name: String,
-    val id_cat: Int?
+    @SerializedName("id_cat") val categoryId: Int?
 )
 
 data class Category(
@@ -46,9 +46,7 @@ data class FriendRequest(
     val username: String
 )
 
-data class FriendRequestInput(
-    @SerializedName("receiver_id") val receiverId: Int
-)
+data class FriendRequestInput(@SerializedName("receiver_id") val receiverId: Int)
 
 data class Exercise(
     val id: Int,
@@ -95,20 +93,7 @@ data class ExerciseComment(
     @SerializedName("is_visible") val isVisible: Int
 )
 
-data class ExerciseCommentRequest(
-    val content: String
-)
-
-data class Series(
-    val id: Int,
-    @SerializedName("id_program") val programId: Int,
-    @SerializedName("id_exercice") val exerciseId: Int,
-    val reps: Int,
-    val weight: Double,
-    val date: String,
-    @SerializedName("program_name") val programName: String?,
-    @SerializedName("exercice_name") val exerciseName: String?
-)
+data class ExerciseCommentRequest(val content: String)
 
 interface ApiService {
     @FormUrlEncoded
@@ -143,23 +128,29 @@ interface ApiService {
     suspend fun addExerciseToProgram(
         @Path("id") programId: Int,
         @Body request: ProgramExerciseRequest
-    ): ProgramExercise
+    ): Response<ApiResponse<ProgramExercise>>
 
     @PUT("programs/{id}/exercices/{workoutId}")
     suspend fun updateProgramExercise(
         @Path("id") programId: Int,
         @Path("workoutId") workoutId: Int,
         @Body request: ProgramExerciseRequest
-    ): ProgramExercise
+    ): Response<ApiResponse<ProgramExercise>>
 
     @DELETE("programs/{id}/exercices/{workoutId}")
-    suspend fun deleteProgramExercise(
-        @Path("id") programId: Int,
-        @Path("workoutId") workoutId: Int
-    ): Response<Unit>
+    suspend fun deleteProgramExercise(@Path("id") programId: Int, @Path("workoutId") workoutId: Int): Response<Unit>
 
     @GET("exercice")
     suspend fun getExercises(): Response<ApiResponse<List<Exercise>>>
+
+    @POST("exercice")
+    suspend fun createExercise(@Body exercise: Exercise): Response<ApiResponse<Exercise>>
+
+    @DELETE("exercice/{id}")
+    suspend fun deleteExercise(@Path("id") id: Int): Response<Unit>
+
+    @PUT("exercice/{id}")
+    suspend fun updateExercise(@Path("id") id: Int, @Body exercise: Exercise): Response<ApiResponse<Exercise>>
 
     @GET("exercice/{id}")
     suspend fun getExercise(@Path("id") id: Int): ApiResponse<Exercise>
@@ -176,6 +167,15 @@ interface ApiService {
     @GET("categories")
     suspend fun getCategories(): Response<ApiResponse<List<Category>>>
 
+    @POST("categories")
+    suspend fun createCategory(@Body category: Category): Response<ApiResponse<Category>>
+
+    @GET("muscles")
+    suspend fun getMuscles(): Response<ApiResponse<List<Category>>>
+
+    @GET("users/search")
+    suspend fun searchUsers(@Query("q") query: String): Response<ApiResponse<List<User>>>
+
     @GET("friends")
     suspend fun getFriends(): Response<ApiResponse<List<Friend>>>
 
@@ -188,6 +188,9 @@ interface ApiService {
     @GET("friends/requests")
     suspend fun getFriendRequests(): Response<ApiResponse<List<FriendRequest>>>
 
+    @GET("friends/sent-requests")
+    suspend fun getSentFriendRequests(): Response<ApiResponse<List<FriendRequest>>>
+
     @POST("friends/requests")
     suspend fun sendFriendRequest(@Body request: FriendRequestInput): Response<ApiResponse<Unit>>
 
@@ -196,4 +199,7 @@ interface ApiService {
 
     @POST("friends/requests/{id}/reject")
     suspend fun rejectFriendRequest(@Path("id") requestId: Int): Response<ApiResponse<Unit>>
+
+    @POST("friends/requests/{id}/cancel")
+    suspend fun cancelFriendRequest(@Path("id") requestId: Int): Response<ApiResponse<Unit>>
 }

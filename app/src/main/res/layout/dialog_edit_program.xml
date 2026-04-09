@@ -65,5 +65,15 @@
                 android:background="@null" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <Button
+            android:id="@+id/btn_confirm_edit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text="CONFIRMER"
+            android:backgroundTint="@color/accent"
+            android:textColor="@color/spacex_black"
+            android:textStyle="bold" />
+
     </LinearLayout>
 </ScrollView>

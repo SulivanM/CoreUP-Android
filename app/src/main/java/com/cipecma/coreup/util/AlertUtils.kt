@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -26,14 +27,12 @@ object AlertUtils {
         if (activity.isFinishing || activity.isDestroyed) return
         
         val rootView = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
-
         val inflater = LayoutInflater.from(context)
         val toastView = inflater.inflate(R.layout.custom_toast, rootView, false)
-
         val text = toastView.findViewById<TextView>(R.id.toast_text)
         text.text = message
         
-        val iconRes = if (isError) R.drawable.ic_camera_black_24dp else R.drawable.ic_fitness
+        val iconRes = if (isError) R.drawable.ic_delete else R.drawable.ic_fitness
         val color = if (isError) "#F44336".toColorInt() else "#00FF88".toColorInt()
         
         val drawable = AppCompatResources.getDrawable(context, iconRes)
@@ -67,9 +66,7 @@ object AlertUtils {
                         .translationY(-50f)
                         .setDuration(400)
                         .setInterpolator(AccelerateDecelerateInterpolator())
-                        .withEndAction {
-                            rootView.removeView(toastView)
-                        }
+                        .withEndAction { rootView.removeView(toastView) }
                         .start()
                 }, 2500)
             }
@@ -108,11 +105,35 @@ object AlertUtils {
             .setNegativeButton(negativeButtonText, null)
         
         val dialog = builder.show()
-        
         if (isDestructive) {
             dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
                 ?.setTextColor(ContextCompat.getColor(context, R.color.error_red))
         }
+    }
+
+    fun showInputDialog(
+        context: Context,
+        title: String,
+        hint: String,
+        onConfirm: (String) -> Unit
+    ) {
+        val editText = EditText(context).apply {
+            this.hint = hint
+            setPadding(60, 40, 60, 40)
+            setTextColor(ContextCompat.getColor(context, R.color.spacex_white))
+            setHintTextColor(ContextCompat.getColor(context, R.color.spacex_white_30))
+            background = AppCompatResources.getDrawable(context, R.drawable.bg_glass_card)
+        }
+        val container = FrameLayout(context).apply {
+            addView(editText)
+            setPadding(40, 20, 40, 20)
+        }
+        MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_CoreUP_MaterialAlertDialog)
+            .setTitle(title.uppercase())
+            .setView(container)
+            .setPositiveButton("VALIDER") { _, _ -> onConfirm(editText.text.toString()) }
+            .setNegativeButton("ANNULER", null)
+            .show()
     }
 
     fun showCustomDialog(
@@ -125,17 +146,13 @@ object AlertUtils {
     ): AlertDialog {
         val builder = MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_CoreUP_MaterialAlertDialog)
             .setView(view)
-        
         title?.let { builder.setTitle(it.uppercase()) }
-        
         if (positiveButtonText != null) {
             builder.setPositiveButton(positiveButtonText) { _, _ -> onConfirm?.invoke() }
         }
-        
         if (negativeButtonText != null) {
             builder.setNegativeButton(negativeButtonText, null)
         }
-        
         return builder.show()
     }
 }
