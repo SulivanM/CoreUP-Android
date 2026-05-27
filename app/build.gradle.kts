@@ -18,8 +18,8 @@ android {
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "BASE_URL", "\"http://192.168.1.182:8080/\"")
-        buildConfigField("String", "ANTHROPIC_API_KEY", "\"YOUR_ANTHROPIC_API_KEY_HERE\"")
+        buildConfigField("String", "BASE_URL", "\"http://192.168.80.79:8080/\"")
+        buildConfigField("String", "ANTHROPIC_API_KEY", "\"SOON A FAIRE DANS LE TEMP LIBRE\"")
     }
 
     buildTypes {
