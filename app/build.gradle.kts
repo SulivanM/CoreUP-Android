@@ -63,8 +63,8 @@ dependencies {
 
     implementation("androidx.navigation:navigation-compose:2.9.0")
 
-    implementation("com.google.dagger:hilt-android:2.52")
-    ksp("com.google.dagger:hilt-android-compiler:2.52")
+    implementation("com.google.dagger:hilt-android:2.60.1")
+    ksp("com.google.dagger:hilt-android-compiler:2.60.1")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
@@ -74,7 +74,7 @@ dependencies {
 
     implementation("androidx.datastore:datastore-preferences:1.1.4")
 
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
 
